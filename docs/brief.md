@@ -10,13 +10,14 @@ Le cœur du projet est la proposition de menu par règles. Le livre de recettes 
 - **Secondaire** : d'autres foyers sur la même instance, chacun avec ses comptes (après la première version).
 
 ## Besoins
-- **Livre de recettes** : Quand j'ai une recette que j'aime, je veux la saisir avec ses ingrédients structurés (quantité, unité, ingrédient du référentiel commun, catégorie), son type (plat, pâtisserie, apéritif, autres) et ses critères (rapide, peut être congelé), pour qu'elle serve au menu et à la liste de courses.
+- **Livre de recettes** : Quand j'ai une recette que j'aime, je veux la saisir avec ses ingrédients structurés (quantité, unité, ingrédient du référentiel commun, catégorie), son type (plat, pâtisserie, apéritif, autres) ses critères (rapide, peut être congelé) et, si je veux, une photo (recette comme ingrédient), pour qu'elle serve au menu et à la liste de courses.
 - **Parts ajustables** : Quand je consulte ou planifie une recette, je veux changer le nombre de parts, pour que les quantités suivent.
 - **Menu proposé** : Quand je prépare la semaine, je veux désactiver les créneaux sans repas à la maison (parmi 14, midi et soir) puis recevoir un menu qui respecte les règles (plat pour 2 servi 2 fois, pas deux fois la même viande ni le même féculent, équilibre rapide / congelable), pour ne pas le composer à la main.
-- **Menu ajusté** : Quand la proposition ne me convient pas, je veux remplacer un plat depuis mon livre, vider un créneau ou changer le nombre de parts d'un repas, pour garder la main.
+- **Menu ajusté** : Quand la proposition ne me convient pas, je veux intervertir deux créneaux, remplacer un plat depuis mon livre, vider un créneau ou changer le nombre de parts d'un repas, pour garder la main.
 - **Hors menu** : Quand je prévois une pâtisserie ou un apéritif, je veux l'ajouter à la semaine sans créneau, pour que ses ingrédients soient dans la liste.
 - **Liste de courses** : Quand le menu est arrêté, je veux la somme des ingrédients de la semaine (menu et hors menu), regroupée par rayon, et cocher ce que j'ai déjà, pour n'acheter que le nécessaire.
 - **Courses hors connexion** : Quand je suis au magasin sans réseau, je veux consulter et cocher la liste sur mon téléphone, pour faire mes courses sans papier.
+- **Apparence** : Quand j'utilise l'outil, je veux choisir un thème sombre ou clair et une couleur d'accent, sur mon appareil, pour qu'il soit à mon goût.
 - **Foyer partagé** (après la première version) : Quand nous sommes plusieurs dans le foyer, je veux que chacun ait son compte et voie le même menu et la même liste.
 - **Catalogue public** (après la première version) : Quand une recette me plaît, je veux la rendre publique ou reprendre celle d'un autre foyer.
 

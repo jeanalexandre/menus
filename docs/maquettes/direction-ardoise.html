@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle : ardoise</title>
+<style>
+  :root {
+    --font-body: system-ui, sans-serif;
+    --title: 700 20px system-ui, sans-serif;
+    --dish: 600 14px system-ui, sans-serif;
+    --label: 600 11px system-ui, sans-serif;
+    --radius: 4px;
+    --radius-s: 3px;
+    --thumb: 40px;
+    --slot: 52px;
+    --slot-pad: 5px 10px 5px 6px;
+    --pad: 12px;
+    --gap: 8px;
+    --gap-s: 4px;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 14px/1.45 var(--font-body); background: #e9e9e9; color: #1c1c1c; padding: 24px; }
+  h1 { font: 600 20px system-ui, sans-serif; margin-bottom: 4px; }
+  .intro { font-family: system-ui, sans-serif; color: #555; margin-bottom: 24px; max-width: 72ch; }
+  .wrap { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  figure { margin: 0; }
+  figcaption { font: 600 14px system-ui, sans-serif; margin-bottom: 8px; }
+  .phone { width: 350px; background: var(--surface); color: var(--ink); border: 1px solid #888; border-radius: 22px; overflow: hidden; }
+  .bar { display: flex; justify-content: space-between; align-items: baseline; padding: 14px var(--pad) 10px; }
+  .bar strong { font: var(--title); }
+  .week { color: var(--muted); font-size: 13px; }
+  .rules { margin: 0 var(--pad) var(--gap); padding: 8px 12px; border-radius: var(--radius); background: var(--success-surface); color: var(--success); font-size: 13px; font-weight: 600; }
+  .rules.warn { background: var(--warning-surface); color: var(--warning); }
+  .day { padding: 4px var(--pad) 0; }
+  .day h3 { font: var(--label); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: var(--gap-s); }
+  .slot { display: flex; gap: 10px; align-items: center; min-height: var(--slot); padding: var(--slot-pad); background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: var(--gap-s); }
+  .grip { color: var(--muted); flex: none; }
+  .thumb { flex: none; width: var(--thumb); height: var(--thumb); border-radius: var(--radius-s); }
+  .what { flex: 1; min-width: 0; }
+  .when { font: var(--label); text-transform: uppercase; color: var(--muted); }
+  .name { font: var(--dish); }
+  .meta { font-size: 12px; color: var(--muted); }
+  .pair { font-size: 12px; font-weight: 600; color: var(--brand-text); border: 1px solid var(--brand-text); border-radius: 10px; padding: 0 7px; flex: none; }
+  .slot.off { background: transparent; border-style: dashed; color: var(--muted); }
+  .slot.bad { border-color: var(--warning); }
+  .extra { padding: 4px var(--pad) 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 16px; padding: 4px 10px 4px 4px; margin: 0 4px 4px 0; font-size: 13px; }
+  .chip i { width: 22px; height: 22px; border-radius: 50%; display: block; }
+  .footer { padding: 12px var(--pad) 16px; display: flex; gap: 8px; }
+  .btn { flex: 1; min-height: 46px; border-radius: var(--radius); border: 1px solid var(--border-strong); background: transparent; color: var(--ink); font: 600 14px var(--font-body); }
+  .btn.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+  .card { background: var(--surface-raised); border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px); margin: 0 var(--pad) 12px; overflow: hidden; }
+  .card .photo { height: 150px; }
+  .card .in { padding: 12px; }
+  .card h2 { font: var(--title); font-size: 18px; margin-bottom: 4px; }
+  .danger { color: var(--danger); font-weight: 600; font-size: 13px; padding: 0 var(--pad) 14px; }
+  table { border-collapse: collapse; font: 13px system-ui, sans-serif; background: #fff; border: 1px solid #888; }
+  th, td { text-align: left; padding: 6px 12px; border-bottom: 1px solid #ddd; }
+  th { background: #f1f1f1; }
+  td code { font: 12px ui-monospace, monospace; }
+  .sw { display: inline-block; width: 28px; height: 20px; border-radius: 4px; border: 1px solid #888; vertical-align: middle; }
+  .p1 { background: linear-gradient(135deg, #d9a441, #b5651d); } .p2 { background: linear-gradient(135deg, #c0392b, #e8b04a); }
+  .p3 { background: linear-gradient(135deg, #f1d58a, #d98c5f); } .p4 { background: linear-gradient(135deg, #f29f8d, #e9d8a6); }
+  .p5 { background: linear-gradient(135deg, #7a2e1d, #c0522c); } .p6 { background: linear-gradient(135deg, #4a2c1a, #2b1a10); }
+  .p7 { background: linear-gradient(135deg, #5c8a3a, #a9c46c); }
+  .dark { --surface: #161A1D; --surface-raised: #20262B; --ink: #F2F4F3; --muted: #A3ADB3; --border: #333C43; --border-strong: #7C8890; --brand: #C8F560; --brand-ink: #161A1D; --brand-text: #C8F560; --success: #8FE0A0; --success-surface: #1D2E24; --warning: #FFC857; --warning-surface: #33290F; --danger: #FF8A7A; }
+  .light { --surface: #F4F6F5; --surface-raised: #FFFFFF; --ink: #161A1D; --muted: #55606A; --border: #D9DFE2; --border-strong: #6B7780; --brand: #3F6B00; --brand-ink: #FFFFFF; --brand-text: #3F6B00; --success: #1F6B35; --success-surface: #E1F2E5; --warning: #7A4E00; --warning-surface: #FBE9C2; --danger: #B3261E; }
+  h2.th { font: 600 15px system-ui, sans-serif; margin: 24px 0 12px; }
+</style>
+</head>
+<body>
+<h1>Direction « ardoise »</h1>
+<p class="intro">Dense et nette, comme l'ardoise d'un bistrot. Sans-serif, coins nets, petites vignettes, un seul accent vert. Deux thèmes : sombre (anthracite, vert vif) et clair (gris très pâle, vert profond). Mêmes formes, mêmes écarts ; seules les couleurs changent.</p>
+<h2 class="th">Thème sombre</h2>
+<div class="wrap">
+
+<figure>
+  <figcaption>Menu proposé</figcaption>
+  <div class="phone dark">
+    <div class="bar"><strong>Menu</strong><span class="week">‹ 28 déc. – 3 janv. ›</span></div>
+    <div class="rules">Règles respectées · 6 plats · 3 rapides · 4 congelables</div>
+    <div class="day"><h3>Lundi 28</h3>
+      <div class="slot"><span class="grip">⠿</span><span class="thumb p1"></span><span class="what"><div class="when">Midi</div><div class="name">Dahl de lentilles corail</div><div class="meta">Végétarien · lentilles · rapide · 2 parts</div></span><span class="pair">1/2</span></div>
+      <div class="slot"><span class="grip">⠿</span><span class="thumb p2"></span><span class="what"><div class="when">Soir</div><div class="name">Poulet basquaise</div><div class="meta">Poulet · riz · congelable · 2 parts</div></span><span class="pair">1/2</span></div>
+    </div>
+    <div class="day"><h3>Mardi 29</h3>
+      <div class="slot"><span class="grip">⠿</span><span class="thumb p2"></span><span class="what"><div class="when">Midi</div><div class="name">Poulet basquaise</div><div class="meta">Poulet · riz · congelable · 2 parts</div></span><span class="pair">2/2</span></div>
+      <div class="slot"><span class="grip">⠿</span><span class="thumb p1"></span><span class="what"><div class="when">Soir</div><div class="name">Dahl de lentilles corail</div><div class="meta">Végétarien · lentilles · rapide · 2 parts</div></span><span class="pair">2/2</span></div>
+    </div>
+    <div class="day"><h3>Vendredi 1er</h3>
+      <div class="slot"><span class="grip">⠿</span><span class="thumb p5"></span><span class="what"><div class="when">Midi</div><div class="name">Chili con carne</div><div class="meta">Bœuf · haricots rouges · congelable · 2 parts</div></span><span class="pair">1/2</span></div>
+      <div class="slot off"><span class="what"><div class="when">Soir</div>Pas de repas à la maison</span></div>
+    </div>
+    <div class="extra"><h3 class="when" style="margin-bottom:6px">Hors menu</h3>
+      <span class="chip"><i class="p6"></i>Brownie · 8 parts</span><span class="chip"><i class="p3"></i>Houmous · 4 parts</span>
+    </div>
+    <div class="footer"><button class="btn">Reproposer tout</button><button class="btn primary">Liste de courses</button></div>
+  </div>
+</figure>
+
+<figure>
+  <figcaption>Règle non tenue, carte candidat, erreur</figcaption>
+  <div class="phone dark">
+    <div class="bar"><strong>Menu</strong><span class="week">‹ 28 déc. – 3 janv. ›</span></div>
+    <div class="rules warn">1 règle non tenue : poulet deux fois (lundi, mercredi)</div>
+    <div class="day"><h3>Mercredi 30</h3>
+      <div class="slot bad"><span class="grip">⠿</span><span class="thumb p4"></span><span class="what"><div class="when">Midi</div><div class="name">Curry de poulet au lait de coco</div><div class="meta">Poulet · riz · rapide · 4 parts</div></span></div>
+    </div>
+    <div class="day" style="padding-bottom:6px"><h3>Candidat pour lundi soir</h3></div>
+    <div class="card"><div class="photo p7"></div><div class="in">
+      <h2>Bœuf sauté aux brocolis</h2>
+      <div class="meta">Bœuf · nouilles · rapide · 25 min</div>
+    </div></div>
+    <div class="footer" style="padding-top:0"><button class="btn">Suivant</button><button class="btn primary">Garder</button></div>
+    <div class="danger">Le menu n'a pas pu être enregistré. Réessayez.</div>
+  </div>
+</figure>
+
+</div>
+<h2 class="th">Thème clair</h2>
+<div class="wrap">
+
+<figure>
+  <figcaption>Menu proposé</figcaption>
+  <div class="phone light">
+    <div class="bar"><strong>Menu</strong><span class="week">‹ 28 déc. – 3 janv. ›</span></div>
+    <div class="rules">Règles respectées · 6 plats · 3 rapides · 4 congelables</div>
+    <div class="day"><h3>Lundi 28</h3>
+      <div class="slot"><span class="grip">⠿</span><span class="thumb p1"></span><span class="what"><div class="when">Midi</div><div class="name">Dahl de lentilles corail</div><div class="meta">Végétarien · lentilles · rapide · 2 parts</div></span><span class="pair">1/2</span></div>
+      <div class="slot"><span class="grip">⠿</span><span class="thumb p2"></span><span class="what"><div class="when">Soir</div><div class="name">Poulet basquaise</div><div class="meta">Poulet · riz · congelable · 2 parts</div></span><span class="pair">1/2</span></div>
+    </div>
+    <div class="day"><h3>Mardi 29</h3>
+      <div class="slot"><span class="grip">⠿</span><span class="thumb p2"></span><span class="what"><div class="when">Midi</div><div class="name">Poulet basquaise</div><div class="meta">Poulet · riz · congelable · 2 parts</div></span><span class="pair">2/2</span></div>
+      <div class="slot"><span class="grip">⠿</span><span class="thumb p1"></span><span class="what"><div class="when">Soir</div><div class="name">Dahl de lentilles corail</div><div class="meta">Végétarien · lentilles · rapide · 2 parts</div></span><span class="pair">2/2</span></div>
+    </div>
+    <div class="day"><h3>Vendredi 1er</h3>
+      <div class="slot"><span class="grip">⠿</span><span class="thumb p5"></span><span class="what"><div class="when">Midi</div><div class="name">Chili con carne</div><div class="meta">Bœuf · haricots rouges · congelable · 2 parts</div></span><span class="pair">1/2</span></div>
+      <div class="slot off"><span class="what"><div class="when">Soir</div>Pas de repas à la maison</span></div>
+    </div>
+    <div class="extra"><h3 class="when" style="margin-bottom:6px">Hors menu</h3>
+      <span class="chip"><i class="p6"></i>Brownie · 8 parts</span><span class="chip"><i class="p3"></i>Houmous · 4 parts</span>
+    </div>
+    <div class="footer"><button class="btn">Reproposer tout</button><button class="btn primary">Liste de courses</button></div>
+  </div>
+</figure>
+
+<figure>
+  <figcaption>Règle non tenue, carte candidat, erreur</figcaption>
+  <div class="phone light">
+    <div class="bar"><strong>Menu</strong><span class="week">‹ 28 déc. – 3 janv. ›</span></div>
+    <div class="rules warn">1 règle non tenue : poulet deux fois (lundi, mercredi)</div>
+    <div class="day"><h3>Mercredi 30</h3>
+      <div class="slot bad"><span class="grip">⠿</span><span class="thumb p4"></span><span class="what"><div class="when">Midi</div><div class="name">Curry de poulet au lait de coco</div><div class="meta">Poulet · riz · rapide · 4 parts</div></span></div>
+    </div>
+    <div class="day" style="padding-bottom:6px"><h3>Candidat pour lundi soir</h3></div>
+    <div class="card"><div class="photo p7"></div><div class="in">
+      <h2>Bœuf sauté aux brocolis</h2>
+      <div class="meta">Bœuf · nouilles · rapide · 25 min</div>
+    </div></div>
+    <div class="footer" style="padding-top:0"><button class="btn">Suivant</button><button class="btn primary">Garder</button></div>
+    <div class="danger">Le menu n'a pas pu être enregistré. Réessayez.</div>
+  </div>
+</figure>
+
+</div>
+<h2 class="th">Tokens</h2>
+<div class="wrap">
+<figure><table>
+    <tr><th>Nom</th><th>Sombre</th><th>Clair</th><th>Rôle</th></tr>
+    <tr><td><code>surface</code></td><td><span class="sw" style="background:#161A1D"></span> <code>#161A1D</code></td><td><span class="sw" style="background:#F4F6F5"></span> <code>#F4F6F5</code></td><td>Fond de page</td></tr>
+    <tr><td><code>surface-raised</code></td><td><span class="sw" style="background:#20262B"></span> <code>#20262B</code></td><td><span class="sw" style="background:#FFFFFF"></span> <code>#FFFFFF</code></td><td>Créneaux, cartes, panneaux</td></tr>
+    <tr><td><code>ink</code></td><td><span class="sw" style="background:#F2F4F3"></span> <code>#F2F4F3</code></td><td><span class="sw" style="background:#161A1D"></span> <code>#161A1D</code></td><td>Texte principal</td></tr>
+    <tr><td><code>muted</code></td><td><span class="sw" style="background:#A3ADB3"></span> <code>#A3ADB3</code></td><td><span class="sw" style="background:#55606A"></span> <code>#55606A</code></td><td>Texte secondaire</td></tr>
+    <tr><td><code>border</code></td><td><span class="sw" style="background:#333C43"></span> <code>#333C43</code></td><td><span class="sw" style="background:#D9DFE2"></span> <code>#D9DFE2</code></td><td>Contours discrets</td></tr>
+    <tr><td><code>border-strong</code></td><td><span class="sw" style="background:#7C8890"></span> <code>#7C8890</code></td><td><span class="sw" style="background:#6B7780"></span> <code>#6B7780</code></td><td>Contours de boutons et de champs</td></tr>
+    <tr><td><code>brand</code></td><td><span class="sw" style="background:#C8F560"></span> <code>#C8F560</code></td><td><span class="sw" style="background:#3F6B00"></span> <code>#3F6B00</code></td><td>Action principale</td></tr>
+    <tr><td><code>brand-ink</code></td><td><span class="sw" style="background:#161A1D"></span> <code>#161A1D</code></td><td><span class="sw" style="background:#FFFFFF"></span> <code>#FFFFFF</code></td><td>Texte sur brand</td></tr>
+    <tr><td><code>brand-text</code></td><td><span class="sw" style="background:#C8F560"></span> <code>#C8F560</code></td><td><span class="sw" style="background:#3F6B00"></span> <code>#3F6B00</code></td><td>Repères 1/2, liens</td></tr>
+    <tr><td><code>success</code></td><td><span class="sw" style="background:#8FE0A0"></span> <code>#8FE0A0</code></td><td><span class="sw" style="background:#1F6B35"></span> <code>#1F6B35</code></td><td>Règles respectées</td></tr>
+    <tr><td><code>success-surface</code></td><td><span class="sw" style="background:#1D2E24"></span> <code>#1D2E24</code></td><td><span class="sw" style="background:#E1F2E5"></span> <code>#E1F2E5</code></td><td>Fond du bandeau règles respectées</td></tr>
+    <tr><td><code>warning</code></td><td><span class="sw" style="background:#FFC857"></span> <code>#FFC857</code></td><td><span class="sw" style="background:#7A4E00"></span> <code>#7A4E00</code></td><td>Règle non tenue</td></tr>
+    <tr><td><code>warning-surface</code></td><td><span class="sw" style="background:#33290F"></span> <code>#33290F</code></td><td><span class="sw" style="background:#FBE9C2"></span> <code>#FBE9C2</code></td><td>Fond du bandeau règle non tenue</td></tr>
+    <tr><td><code>danger</code></td><td><span class="sw" style="background:#FF8A7A"></span> <code>#FF8A7A</code></td><td><span class="sw" style="background:#B3261E"></span> <code>#B3261E</code></td><td>Erreurs</td></tr>
+    <tr><td><code>font-body</code></td><td colspan="2"><code>system-ui, sans-serif</code></td><td>Texte courant</td></tr>
+    <tr><td><code>title</code></td><td colspan="2"><code>700 20px system-ui, sans-serif</code></td><td>Titres d'écran</td></tr>
+    <tr><td><code>dish</code></td><td colspan="2"><code>600 14px system-ui, sans-serif</code></td><td>Nom de plat</td></tr>
+    <tr><td><code>label</code></td><td colspan="2"><code>600 11px system-ui, sans-serif</code></td><td>Étiquettes</td></tr>
+    <tr><td><code>radius</code></td><td colspan="2"><code>4px</code></td><td>Créneaux, boutons, champs</td></tr>
+    <tr><td><code>radius-s</code></td><td colspan="2"><code>3px</code></td><td>Vignettes</td></tr>
+    <tr><td><code>thumb</code></td><td colspan="2"><code>40px</code></td><td>Vignette de plat ou d'ingrédient</td></tr>
+    <tr><td><code>slot</code></td><td colspan="2"><code>52px</code></td><td>Hauteur minimale d'un créneau</td></tr>
+    <tr><td><code>slot-pad</code></td><td colspan="2"><code>5px 10px 5px 6px</code></td><td>Marge interne d'un créneau</td></tr>
+    <tr><td><code>pad</code></td><td colspan="2"><code>12px</code></td><td>Marge d'écran</td></tr>
+    <tr><td><code>gap</code></td><td colspan="2"><code>8px</code></td><td>Écart entre blocs</td></tr>
+    <tr><td><code>gap-s</code></td><td colspan="2"><code>4px</code></td><td>Écart entre créneaux</td></tr>
+</table></figure>
+<figure><table>
+    <tr><th>Paire texte sur fond</th><th>Sombre</th><th>Clair</th></tr>
+    <tr><td><code>ink</code> sur <code>surface</code></td><td>15,8:1</td><td>16,1:1</td></tr>
+    <tr><td><code>ink</code> sur <code>surface-raised</code></td><td>13,8:1</td><td>17,5:1</td></tr>
+    <tr><td><code>muted</code> sur <code>surface</code></td><td>7,7:1</td><td>5,9:1</td></tr>
+    <tr><td><code>muted</code> sur <code>surface-raised</code></td><td>6,7:1</td><td>6,4:1</td></tr>
+    <tr><td><code>border-strong</code> sur <code>surface</code></td><td>4,8:1</td><td>4,2:1</td></tr>
+    <tr><td><code>brand-ink</code> sur <code>brand</code></td><td>13,9:1</td><td>6,3:1</td></tr>
+    <tr><td><code>brand-text</code> sur <code>surface</code></td><td>13,9:1</td><td>5,8:1</td></tr>
+    <tr><td><code>brand-text</code> sur <code>surface-raised</code></td><td>12,1:1</td><td>6,3:1</td></tr>
+    <tr><td><code>success</code> sur <code>success-surface</code></td><td>9,1:1</td><td>5,6:1</td></tr>
+    <tr><td><code>warning</code> sur <code>warning-surface</code></td><td>9,3:1</td><td>6,0:1</td></tr>
+    <tr><td><code>ink</code> sur <code>warning-surface</code></td><td>13,0:1</td><td>14,6:1</td></tr>
+    <tr><td><code>danger</code> sur <code>surface</code></td><td>7,6:1</td><td>6,0:1</td></tr>
+</table></figure>
+</div>
+<h2 class="th">Accents au choix</h2>
+<p class="intro">L'utilisateur choisit un accent parmi six. Il remplace <code>brand</code> et <code>brand-text</code> ; <code>brand-ink</code> reste <code>#161A1D</code> en sombre et <code>#FFFFFF</code> en clair. Le contraste indiqué est le plus faible des paires texte et fond. <code>success</code>, <code>warning</code> et <code>danger</code> ne changent pas.</p>
+<div class="wrap"><figure><table>
+    <tr><th>Clé</th><th>Nom</th><th>Sombre</th><th>Valeur · contraste</th><th>Clair</th><th>Valeur · contraste</th></tr>
+    <tr><td><code>green</code></td><td>Vert (défaut)</td><td style="background:#161A1D"><span style="display:inline-block;padding:8px 14px;border-radius:4px;background:#C8F560;color:#161A1D;font-weight:600">Garder</span> <span style="color:#C8F560;font-weight:600;margin-left:8px">1/2</span></td><td><code>#C8F560</code> · 12,1:1</td><td style="background:#F4F6F5"><span style="display:inline-block;padding:8px 14px;border-radius:4px;background:#3F6B00;color:#fff;font-weight:600">Garder</span> <span style="color:#3F6B00;font-weight:600;margin-left:8px">1/2</span></td><td><code>#3F6B00</code> · 5,8:1</td></tr>
+    <tr><td><code>blue</code></td><td>Bleu</td><td style="background:#161A1D"><span style="display:inline-block;padding:8px 14px;border-radius:4px;background:#7CC4FF;color:#161A1D;font-weight:600">Garder</span> <span style="color:#7CC4FF;font-weight:600;margin-left:8px">1/2</span></td><td><code>#7CC4FF</code> · 8,2:1</td><td style="background:#F4F6F5"><span style="display:inline-block;padding:8px 14px;border-radius:4px;background:#1257B8;color:#fff;font-weight:600">Garder</span> <span style="color:#1257B8;font-weight:600;margin-left:8px">1/2</span></td><td><code>#1257B8</code> · 6,3:1</td></tr>
+    <tr><td><code>violet</code></td><td>Violet</td><td style="background:#161A1D"><span style="display:inline-block;padding:8px 14px;border-radius:4px;background:#C3A6FF;color:#161A1D;font-weight:600">Garder</span> <span style="color:#C3A6FF;font-weight:600;margin-left:8px">1/2</span></td><td><code>#C3A6FF</code> · 7,4:1</td><td style="background:#F4F6F5"><span style="display:inline-block;padding:8px 14px;border-radius:4px;background:#6B3FD4;color:#fff;font-weight:600">Garder</span> <span style="color:#6B3FD4;font-weight:600;margin-left:8px">1/2</span></td><td><code>#6B3FD4</code> · 5,9:1</td></tr>
+    <tr><td><code>pink</code></td><td>Rose</td><td style="background:#161A1D"><span style="display:inline-block;padding:8px 14px;border-radius:4px;background:#FF9EC7;color:#161A1D;font-weight:600">Garder</span> <span style="color:#FF9EC7;font-weight:600;margin-left:8px">1/2</span></td><td><code>#FF9EC7</code> · 8,0:1</td><td style="background:#F4F6F5"><span style="display:inline-block;padding:8px 14px;border-radius:4px;background:#B4236B;color:#fff;font-weight:600">Garder</span> <span style="color:#B4236B;font-weight:600;margin-left:8px">1/2</span></td><td><code>#B4236B</code> · 5,7:1</td></tr>
+    <tr><td><code>orange</code></td><td>Orange</td><td style="background:#161A1D"><span style="display:inline-block;padding:8px 14px;border-radius:4px;background:#FFB067;color:#161A1D;font-weight:600">Garder</span> <span style="color:#FFB067;font-weight:600;margin-left:8px">1/2</span></td><td><code>#FFB067</code> · 8,5:1</td><td style="background:#F4F6F5"><span style="display:inline-block;padding:8px 14px;border-radius:4px;background:#A84300;color:#fff;font-weight:600">Garder</span> <span style="color:#A84300;font-weight:600;margin-left:8px">1/2</span></td><td><code>#A84300</code> · 5,6:1</td></tr>
+    <tr><td><code>teal</code></td><td>Turquoise</td><td style="background:#161A1D"><span style="display:inline-block;padding:8px 14px;border-radius:4px;background:#5EE0D0;color:#161A1D;font-weight:600">Garder</span> <span style="color:#5EE0D0;font-weight:600;margin-left:8px">1/2</span></td><td><code>#5EE0D0</code> · 9,5:1</td><td style="background:#F4F6F5"><span style="display:inline-block;padding:8px 14px;border-radius:4px;background:#00695F;color:#fff;font-weight:600">Garder</span> <span style="color:#00695F;font-weight:600;margin-left:8px">1/2</span></td><td><code>#00695F</code> · 6,1:1</td></tr>
+</table></figure></div>
+</body>
+</html>
