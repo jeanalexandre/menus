@@ -21,9 +21,28 @@ La pile locale comprend l'application (l'API sert le front construit), PostgreSQ
 
 Pour développer le front avec rechargement à chaud : `npm run dev -w @menus/web` (le serveur de Vite relaie `/api` vers l'API).
 
-## Livrer
+## Vérifier la production en local
 
-La livraison sur le serveur n'est pas encore en place. Une fois le socle livré, un merge sur `main` doit déployer (voir `docs/stack.md`).
+```sh
+npm run smoke:prod
+```
+
+La commande construit l'image de production, démarre `docker-compose.prod.yml` avec un mot de passe jetable, vérifie `/api/health` et la page d'accueil depuis le conteneur de l'application (aucun port n'est publié), puis supprime conteneurs et volumes. Elle échoue si une étape échoue.
+
+## Déployer avec Coolify
+
+Le déploiement se branche à la main ; le dépôt fournit `docker-compose.prod.yml`.
+
+1. Nouvelle ressource, dépôt GitHub, branche `main`, build pack **Docker Compose**, fichier `docker-compose.prod.yml`.
+2. Variables à renseigner :
+   - `DB_PASSWORD` (obligatoire, généré par Coolify) : sans lui, le compose refuse de démarrer ;
+   - `DB_NAME`, `DB_USER` (défaut `menus`) ;
+   - `CORS_ORIGINS` (facultatif, vide : même origine seulement).
+3. Domaine : associer le service `app`, port interne `3000`. Aucun port n'est publié par le compose.
+4. Volumes à sauvegarder : `db-data` (données PostgreSQL) et `photos` (photos des recettes, montés sur `/data/photos`).
+5. Déploiement à chaque merge sur `main` : activer le déploiement automatique (webhook GitHub) de la ressource.
+
+Au démarrage, Flyway applique les migrations, puis seulement l'application démarre. Si une variable obligatoire manque, l'application s'arrête en nommant la variable.
 
 ## Pour les développeurs et les agents
 

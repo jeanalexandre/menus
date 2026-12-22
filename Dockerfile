@@ -1,4 +1,4 @@
-# Local build of the application: the API serves the built web app.
+# Production image: the API serves the built web app. Runs as the non-root node user.
 FROM node:26-bookworm-slim AS build
 WORKDIR /app
 COPY . .
@@ -14,6 +14,7 @@ COPY --from=build /app/packages/shared/dist ./packages/shared/dist
 COPY --from=build /app/apps/api/package.json ./apps/api/package.json
 COPY --from=build /app/apps/api/dist ./apps/api/dist
 COPY --from=build /app/apps/web/dist ./apps/web/dist
+RUN mkdir -p /data/photos && chown node:node /data/photos
 USER node
 EXPOSE 3000
 CMD ["node", "apps/api/dist/main.js"]

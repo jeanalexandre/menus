@@ -7,13 +7,13 @@ export interface Config {
 
 type Env = Record<string, string | undefined>;
 
-function required(env: Env, name: string): string {
-  const value = env[name];
-  if (!value) throw new Error(`Missing environment variable ${name}`);
-  return value;
-}
+const REQUIRED = ['DB_NAME', 'DB_USER', 'DB_PASSWORD'] as const;
 
 export function loadConfig(env: Env = process.env): Config {
+  const missing = REQUIRED.filter((name) => !env[name]);
+  if (missing.length > 0) {
+    throw new Error(`Missing required environment variable(s): ${missing.join(', ')}`);
+  }
   return {
     port: Number(env.API_PORT ?? 3000),
     corsOrigins: (env.CORS_ORIGINS ?? '')
@@ -24,9 +24,9 @@ export function loadConfig(env: Env = process.env): Config {
     db: {
       host: env.DB_HOST ?? 'localhost',
       port: Number(env.DB_PORT ?? 5432),
-      database: required(env, 'DB_NAME'),
-      username: required(env, 'DB_USER'),
-      password: required(env, 'DB_PASSWORD'),
+      database: env.DB_NAME!,
+      username: env.DB_USER!,
+      password: env.DB_PASSWORD!,
     },
   };
 }

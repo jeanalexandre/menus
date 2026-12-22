@@ -1,0 +1,4 @@
+# Flyway with the migrations baked in, so the production compose file needs no bind mount.
+FROM flyway/flyway:13
+COPY apps/api/migrations /flyway/sql
+CMD ["migrate"]

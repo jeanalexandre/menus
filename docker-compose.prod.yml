@@ -1,0 +1,62 @@
+# Production stack (Coolify, Docker Compose build pack): application, PostgreSQL, Flyway.
+# No port is published: the reverse proxy reaches `app` on its internal port 3000.
+# Every value comes from the environment; see the Coolify section of README.md.
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-menus}
+      POSTGRES_USER: ${DB_USER:-menus}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  flyway:
+    build:
+      context: .
+      dockerfile: Dockerfile.flyway
+    environment:
+      FLYWAY_URL: jdbc:postgresql://db:5432/${DB_NAME:-menus}
+      FLYWAY_USER: ${DB_USER:-menus}
+      FLYWAY_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      API_PORT: 3000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-menus}
+      DB_USER: ${DB_USER:-menus}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+    volumes:
+      - photos:/data/photos
+    depends_on:
+      flyway:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:
+  photos:
