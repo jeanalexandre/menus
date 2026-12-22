@@ -61,3 +61,8 @@ Workspaces npm. Le client d'API généré vit dans `apps/web/src/api/generated/`
 ## Ajouter une dépendance
 - Le dev ajoute seul une bibliothèque de petite surface qui sert l'issue, et le dit dans ses décisions.
 - Un framework, un service externe ou un changement de version majeure passe par l'humain.
+
+## Versions épinglées
+- `@playwright/test` 1.66, comme `.factory/Dockerfile`.
+- `typescript` 6, `vite-plugin-pwa` 2, `eslint-config-prettier` (désactive les règles de style d'ESLint que Prettier tient).
+- `express` et `pino`, `pino-http` : dépendances directes de l'API (fichiers statiques ; sorties de `nestjs-pino`).

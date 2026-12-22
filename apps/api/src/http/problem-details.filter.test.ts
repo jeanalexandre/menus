@@ -1,0 +1,48 @@
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { describe, expect, it, vi } from 'vitest';
+import { ProblemDetailsFilter, toProblem } from './problem-details.filter.js';
+
+describe('toProblem', () => {
+  it('describes an HTTP exception as RFC 9457 problem details', () => {
+    const problem = toProblem(new NotFoundException('No such thing'), '/api/things/1');
+    expect(problem).toEqual({
+      type: 'about:blank',
+      title: 'Not Found',
+      status: 404,
+      detail: 'No such thing',
+      instance: '/api/things/1',
+    });
+  });
+
+  it('lists validation messages in the detail', () => {
+    const problem = toProblem(
+      new BadRequestException({ message: ['a must be set', 'b must be set'] }),
+      '/api/x',
+    );
+    expect(problem.status).toBe(400);
+    expect(problem.detail).toBe('a must be set; b must be set');
+  });
+
+  it('hides the cause of an unexpected error', () => {
+    const problem = toProblem(new Error('password=hunter2'), '/api/x');
+    expect(problem.status).toBe(500);
+    expect(problem.title).toBe('Internal Server Error');
+    expect(JSON.stringify(problem)).not.toContain('hunter2');
+  });
+});
+
+describe('ProblemDetailsFilter', () => {
+  it('answers with the problem+json media type', () => {
+    const res = { status: vi.fn().mockReturnThis(), type: vi.fn().mockReturnThis(), send: vi.fn() };
+    const host = {
+      switchToHttp: () => ({
+        getResponse: () => res,
+        getRequest: () => ({ originalUrl: '/api/x' }),
+      }),
+    };
+    new ProblemDetailsFilter().catch(new NotFoundException(), host as never);
+    expect(res.status).toHaveBeenCalledWith(404);
+    expect(res.type).toHaveBeenCalledWith('application/problem+json');
+    expect(res.send).toHaveBeenCalledWith(expect.objectContaining({ status: 404 }));
+  });
+});

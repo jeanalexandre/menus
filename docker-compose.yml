@@ -1,0 +1,60 @@
+# Local stack: application, PostgreSQL, Flyway. Values come from .env (see .env.example).
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${DB_NAME:-menus}
+      POSTGRES_USER: ${DB_USER:-menus}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      - '127.0.0.1:${DB_HOST_PORT:-5432}:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  flyway:
+    image: flyway/flyway:13
+    command: migrate
+    environment:
+      FLYWAY_URL: jdbc:postgresql://db:5432/${DB_NAME:-menus}
+      FLYWAY_USER: ${DB_USER:-menus}
+      FLYWAY_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - ./apps/api/migrations:/flyway/sql:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build: .
+    environment:
+      API_PORT: 3000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-menus}
+      DB_USER: ${DB_USER:-menus}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+    ports:
+      - '${APP_PORT:-8080}:3000'
+    depends_on:
+      flyway:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:
