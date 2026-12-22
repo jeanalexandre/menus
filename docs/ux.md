@@ -1,10 +1,10 @@
 # Expérience : menus
 
 ## Contexte d'usage
-- **Préparer le menu** : le week-end, à deux devant un écran. Téléphone et ordinateur à égalité. 5 à 10 minutes.
-- **Cocher le stock** : à la maison, devant les placards, téléphone en main. 2 minutes.
-- **Faire les courses** : au magasin, d'une main, à bout de bras, parfois sans réseau. 30 à 45 minutes, par à-coups.
-- **Saisir une recette** : seul, plutôt sur ordinateur. 5 minutes.
+- **Préparer le menu** : le week-end, à deux devant un écran. Téléphone et ordinateur à égalité.
+- **Cocher le stock** : devant les placards, téléphone en main.
+- **Faire les courses** : au magasin, d'une main, à bout de bras, parfois sans réseau.
+- **Saisir une recette** : seul, plutôt sur ordinateur.
 
 ## Principes d'interaction
 1. **La semaine se juge d'un regard.** Le menu arrive entier, jamais plat par plat. Un bandeau en tête dit si les règles sont tenues.
@@ -19,13 +19,13 @@
 ## Parcours
 
 ### Livre de recettes
-Livre → `RecipeForm` : nom, type, critères, parts, photo facultative, lignes d'ingrédients. Chaque ligne s'auto-complète sur le référentiel ; un ingrédient absent se crée dans la ligne (catégorie, rayon, photo facultative). **Moment de vérité** : la première recette enregistrée apparaît dans le livre avec sa vignette.
+Livre → `RecipeForm` : nom, type, cases « rapide » et « peut être congelé », parts, photo facultative, ingrédients ; pour un plat, protéine et féculent principaux, dans deux listes courtes. Chaque ligne s'auto-complète sur le référentiel ; un ingrédient absent se crée dans la ligne (catégorie, rayon, photo facultative). **Moment de vérité** : la première recette enregistrée apparaît dans le livre avec sa vignette.
 
 ### Parts ajustables
 Sur `RecipeDetail` et dans le panneau d'un créneau : boutons − et +, les quantités suivent aussitôt.
 
 ### Menu proposé
-`MenuWeek` vide → désactiver les créneaux sans repas à la maison → « Proposer un menu » → semaine remplie. **Moment de vérité** : le menu apparaît, bandeau « Règles respectées ».
+`MenuWeek` vide → régler les préférences du foyer (minimum de plats rapides et congelables), désactiver les créneaux sans repas à la maison → « Proposer un menu » → semaine remplie. **Moment de vérité** : le menu apparaît, bandeau « Règles respectées ».
 
 ### Menu ajusté
 Chaque action porte sur un seul créneau ; l'autre repas du même plat ne bouge pas.
@@ -34,7 +34,7 @@ Chaque action porte sur un seul créneau ; l'autre repas du même plat ne bouge 
 - **Vider**, **changer les parts** : depuis le panneau du créneau.
 
 ### Hors menu
-Sous la semaine, « + Ajouter » ouvre le livre filtré sur pâtisserie, apéritif, autres. La recette s'affiche en pastille avec ses parts.
+« + Ajouter » ouvre le livre filtré sur pâtisserie, apéritif, autres ; la recette s'affiche en pastille avec ses parts.
 
 ### Liste de courses
 `ShoppingList`, étape « J'ai déjà » : articles par rayon, avec les recettes d'où ils viennent ; cocher sort l'article de la liste. « Aller au magasin » passe à l'étape suivante. **Moment de vérité** : la liste correspond à ce qu'on aurait écrit à la main.
@@ -48,7 +48,7 @@ Voir l'écran `Settings`.
 ## Écrans
 
 ### MenuWeek — maquette : maquettes/menu.html
-Téléphone : liste par jour, midi et soir. Ordinateur : grille 7 jours × 2 repas, actions visibles dans chaque case. Un créneau montre vignette, nom, viande, féculent, critères, parts, et le repère « 1/2 » ou « 2/2 » qui relie les deux repas d'un plat. Panneau du créneau : parts, remplacer, échanger, vider, voir la recette. États : avant proposition, proposé, glissé en cours, panneau ouvert, règle non tenue.
+Téléphone : liste par jour, midi et soir. Ordinateur : grille 7 jours × 2 repas, actions visibles dans chaque case. Un créneau montre vignette, nom, viande, féculent, critères, parts, et le repère « 1/2 » ou « 2/2 » qui relie les deux repas d'un plat. Panneau du créneau : parts, remplacer, échanger, vider, voir la recette. États : avant proposition (avec les préférences du foyer), proposé, glissé en cours, panneau ouvert, règle non tenue.
 
 ### ReplaceMeal — maquette : maquettes/remplacer.html
 Une carte à la fois : photo, nom, critères, et la raison (règles respectées ou enfreintes). Compteur « Candidat 1 sur 9 ». Ordinateur : deux gros boutons, flèches du clavier. États : conforme, glissé en cours, hors règles (« Garder quand même »), pile épuisée, choix dans le livre.

@@ -89,6 +89,10 @@
   .stamp { border-color: var(--brand-text); color: var(--brand-text); }
   .link { color: var(--brand-text); }
   .name { font-weight: 600; }
+  .prefs { padding: 8px 16px; border-bottom: 1px solid var(--border); }
+  .prefs h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 4px; }
+  .pref { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+  .pref .n { font-weight: 600; padding: 0 12px; }
 </style>
 </head>
 <body>
@@ -99,10 +103,14 @@
 <div class="states">
 
 <figure>
-  <figcaption>1. Avant la proposition<small>On désactive les créneaux sans repas à la maison.</small></figcaption>
+  <figcaption>1. Avant la proposition<small>On règle les préférences du foyer et on désactive les créneaux sans repas à la maison.</small></figcaption>
   <div class="phone">
     <div class="bar"><strong>Menu</strong><span class="week">‹ 28 déc. – 3 janv. ›</span></div>
     <div class="rules">12 créneaux actifs sur 14 · 6 plats à proposer</div>
+    <div class="prefs"><h3>Préférences du foyer</h3>
+      <div class="pref"><span>Plats rapides, au moins</span><span><button class="btn small">−</button><span class="n">2</span><button class="btn small">+</button></span></div>
+      <div class="pref"><span>Plats congelables, au moins</span><span><button class="btn small">−</button><span class="n">2</span><button class="btn small">+</button></span></div>
+    </div>
     <div class="day"><h3>Lundi 28</h3>
       <div class="slot empty"><span class="when">Midi</span><span class="what">À la maison</span><span class="toggle"></span></div>
       <div class="slot empty"><span class="when">Soir</span><span class="what">À la maison</span><span class="toggle"></span></div>
