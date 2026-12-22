@@ -1,21 +1,23 @@
 /* Ardoise design tokens (docs/ux.md, « Direction visuelle »).
-   Light theme by default, dark theme when the system asks for it.
-   The accent is green; the other accents arrive with the theme-choice feature. */
+   Each colour is `light-dark(clair, sombre)`: it resolves through `color-scheme`, which follows
+   the system by default and is forced by `data-theme` on <html> (Settings, appearance.ts).
+   `data-accent` on <html> swaps `brand` and `brand-text` only. */
 :root {
-  --surface: #f4f6f5;
-  --surface-raised: #ffffff;
-  --ink: #161a1d;
-  --muted: #55606a;
-  --border: #d9dfe2;
-  --border-strong: #6b7780;
-  --brand: #3f6b00;
-  --brand-ink: #ffffff;
-  --brand-text: #3f6b00;
-  --success: #1f6b35;
-  --success-surface: #e1f2e5;
-  --warning: #7a4e00;
-  --warning-surface: #fbe9c2;
-  --danger: #b3261e;
+  color-scheme: light dark;
+  --surface: light-dark(#f4f6f5, #161a1d);
+  --surface-raised: light-dark(#ffffff, #20262b);
+  --ink: light-dark(#161a1d, #f2f4f3);
+  --muted: light-dark(#55606a, #a3adb3);
+  --border: light-dark(#d9dfe2, #333c43);
+  --border-strong: light-dark(#6b7780, #7c8890);
+  --brand: light-dark(#3f6b00, #c8f560);
+  --brand-ink: light-dark(#ffffff, #161a1d);
+  --brand-text: light-dark(#3f6b00, #c8f560);
+  --success: light-dark(#1f6b35, #8fe0a0);
+  --success-surface: light-dark(#e1f2e5, #1d2e24);
+  --warning: light-dark(#7a4e00, #ffc857);
+  --warning-surface: light-dark(#fbe9c2, #33290f);
+  --danger: light-dark(#b3261e, #ff8a7a);
 
   --radius: 4px;
   --radius-s: 3px;
@@ -25,27 +27,45 @@
   --target: 44px;
   --thumb: 40px;
   --slot: 52px;
+}
+
+:root[data-theme='light'] {
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface: #161a1d;
-    --surface-raised: #20262b;
-    --ink: #f2f4f3;
-    --muted: #a3adb3;
-    --border: #333c43;
-    --border-strong: #7c8890;
-    --brand: #c8f560;
-    --brand-ink: #161a1d;
-    --brand-text: #c8f560;
-    --success: #8fe0a0;
-    --success-surface: #1d2e24;
-    --warning: #ffc857;
-    --warning-surface: #33290f;
-    --danger: #ff8a7a;
-    color-scheme: dark;
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Accents: `[data-accent]` also works on any element (the Settings swatches). */
+[data-accent='green'] {
+  --brand: light-dark(#3f6b00, #c8f560);
+  --brand-text: light-dark(#3f6b00, #c8f560);
+}
+
+[data-accent='blue'] {
+  --brand: light-dark(#1257b8, #7cc4ff);
+  --brand-text: light-dark(#1257b8, #7cc4ff);
+}
+
+[data-accent='violet'] {
+  --brand: light-dark(#6b3fd4, #c3a6ff);
+  --brand-text: light-dark(#6b3fd4, #c3a6ff);
+}
+
+[data-accent='pink'] {
+  --brand: light-dark(#b4236b, #ff9ec7);
+  --brand-text: light-dark(#b4236b, #ff9ec7);
+}
+
+[data-accent='orange'] {
+  --brand: light-dark(#a84300, #ffb067);
+  --brand-text: light-dark(#a84300, #ffb067);
+}
+
+[data-accent='teal'] {
+  --brand: light-dark(#00695f, #5ee0d0);
+  --brand-text: light-dark(#00695f, #5ee0d0);
 }
 
 /* Tailwind utilities (bg-surface, text-ink, p-pad, gap-gap, rounded-base…) read the variables above. */

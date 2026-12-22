@@ -20,7 +20,9 @@ describe('design tokens', () => {
   const tokens = readFileSync(tokensFile, 'utf8');
 
   it('defines the Ardoise tokens in the dark and light themes', () => {
-    expect(tokens).toMatch(/prefers-color-scheme:\s*dark/);
+    expect(tokens).toMatch(/light-dark\(/);
+    expect(tokens).toMatch(/\[data-theme='dark'\]/);
+    expect(tokens).toMatch(/\[data-theme='light'\]/);
     for (const [name, dark, light] of [
       ['surface', '#161A1D', '#F4F6F5'],
       ['surface-raised', '#20262B', '#FFFFFF'],
@@ -30,6 +32,23 @@ describe('design tokens', () => {
     ]) {
       expect(tokens.toLowerCase(), name).toContain(dark.toLowerCase());
       expect(tokens.toLowerCase(), name).toContain(light.toLowerCase());
+    }
+  });
+
+  it('gives each accent its dark and light values for brand and brand-text only', () => {
+    const accents = [
+      ['green', '#C8F560', '#3F6B00'],
+      ['blue', '#7CC4FF', '#1257B8'],
+      ['violet', '#C3A6FF', '#6B3FD4'],
+      ['pink', '#FF9EC7', '#B4236B'],
+      ['orange', '#FFB067', '#A84300'],
+      ['teal', '#5EE0D0', '#00695F'],
+    ];
+    for (const [name, dark, light] of accents) {
+      const block =
+        tokens.match(new RegExp(`\\[data-accent='${name}'\\]\\s*\\{([^}]*)\\}`))?.[1] ?? '';
+      expect(block, name).toContain(`light-dark(${light.toLowerCase()}, ${dark.toLowerCase()})`);
+      expect(block.match(/--[\w-]+(?=:)/g), name).toEqual(['--brand', '--brand-text']);
     }
   });
 
