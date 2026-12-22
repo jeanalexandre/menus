@@ -39,3 +39,9 @@ describe('loadConfig', () => {
     expect(() => loadConfig({})).toThrow(/DB_NAME/);
   });
 });
+
+describe('loadConfig with several missing variables', () => {
+  it('names every missing required variable in one message', () => {
+    expect(() => loadConfig({})).toThrow(/DB_NAME.*DB_USER.*DB_PASSWORD/);
+  });
+});

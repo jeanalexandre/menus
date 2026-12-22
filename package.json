@@ -11,6 +11,7 @@
   },
   "scripts": {
     "test": "vitest run",
+    "smoke:prod": "sh scripts/smoke-prod.sh",
     "e2e": "docker compose up -d --build --wait && playwright test",
     "lint": "eslint .",
     "format": "prettier --write .",

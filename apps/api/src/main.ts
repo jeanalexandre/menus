@@ -13,4 +13,8 @@ async function bootstrap(): Promise<void> {
   await app.listen(config.port);
 }
 
-void bootstrap();
+bootstrap().catch((error: unknown) => {
+  // A configuration error must read as one line naming the variable, not as a stack trace.
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});
