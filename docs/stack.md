@@ -31,7 +31,7 @@ Type : application web PWA (installable, liste de courses hors connexion), monor
 | `@nestjs/swagger` | Document OpenAPI |
 | `class-validator`, `class-transformer` | Validation des entrées |
 | `@nestjs/jwt`, `cookie-parser`, `argon2` | Session par cookie, hachage du mot de passe |
-| `@nestjs/throttler`, `helmet` | Limite de tentatives de connexion, en-têtes de sécurité |
+| `helmet` | En-têtes de sécurité (la limite de tentatives de connexion est maison : `@nestjs/throttler` compte les requêtes, pas les échecs) |
 | `nestjs-pino` | Logs JSON |
 | `sharp` | Redimensionnement des photos |
 | `openapi-typescript`, `openapi-fetch` | Client TypeScript généré depuis OpenAPI |

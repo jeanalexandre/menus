@@ -11,11 +11,11 @@ Livre de recettes, menu de la semaine proposé par règles, liste de courses hor
 
 ```sh
 npm ci
-cp .env.example .env     # puis renseigner DB_PASSWORD
+cp .env.example .env     # puis renseigner DB_PASSWORD, AUTH_USERNAME et AUTH_PASSWORD
 docker compose up -d --build
 ```
 
-L'application s'ouvre sur `http://localhost:8080` (port réglé par `APP_PORT`). La page d'accueil affiche une valeur lue dans PostgreSQL par l'API.
+L'application s'ouvre sur `http://localhost:8080` (port réglé par `APP_PORT`). Connectez-vous avec le compte de `AUTH_USERNAME` / `AUTH_PASSWORD` : il est créé au premier démarrage, et un redémarrage ne change jamais son mot de passe. La page d'accueil affiche une valeur lue dans PostgreSQL par l'API.
 
 La pile locale comprend l'application (l'API sert le front construit), PostgreSQL 18 et Flyway, qui applique les migrations de `apps/api/migrations/` avant le démarrage de l'application.
 

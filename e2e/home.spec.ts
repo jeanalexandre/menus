@@ -1,4 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { logIn } from './login.js';
+
+test.beforeEach(async ({ page }) => {
+  await logIn(page);
+});
 
 test('the home page shows the value read from the database', async ({ page }) => {
   await page.goto('/');
