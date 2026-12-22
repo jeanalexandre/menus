@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+body {
+  @apply bg-surface text-ink font-sans text-[14px] leading-[1.45];
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-brand-text;
+}

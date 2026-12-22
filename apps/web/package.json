@@ -1,0 +1,31 @@
+{
+  "name": "@menus/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "api:generate": "openapi-typescript src/api/generated/openapi.json -o src/api/generated/schema.d.ts"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^31.3.0",
+    "openapi-typescript": "^7.13.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.5",
+    "vite-plugin-pwa": "^2.0.0",
+    "vue-tsc": "^3.4.4"
+  },
+  "dependencies": {
+    "lucide-vue-next": "^1.0.0",
+    "openapi-fetch": "^0.17.0",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.6",
+    "workbox-window": "^7.4.1"
+  }
+}

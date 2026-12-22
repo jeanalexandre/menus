@@ -1,0 +1,51 @@
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
+import type { Request, Response } from 'express';
+
+/** Error body as defined by RFC 9457. */
+export interface ProblemDetails {
+  type: string;
+  title: string;
+  status: number;
+  detail?: string;
+  instance?: string;
+}
+
+function detailOf(exception: HttpException): string | undefined {
+  const body = exception.getResponse();
+  if (typeof body === 'string') return body;
+  const message = (body as { message?: string | string[] }).message;
+  return Array.isArray(message) ? message.join('; ') : message;
+}
+
+export function toProblem(exception: unknown, instance: string): ProblemDetails {
+  if (exception instanceof HttpException) {
+    const status = exception.getStatus();
+    return {
+      type: 'about:blank',
+      title:
+        HttpStatus[status]
+          ?.toLowerCase()
+          .split('_')
+          .map((word) => word[0].toUpperCase() + word.slice(1))
+          .join(' ') ?? 'Error',
+      status,
+      detail: detailOf(exception),
+      instance,
+    };
+  }
+  return { type: 'about:blank', title: 'Internal Server Error', status: 500, instance };
+}
+
+@Catch()
+export class ProblemDetailsFilter implements ExceptionFilter {
+  catch(exception: unknown, host: ArgumentsHost): void {
+    const http = host.switchToHttp();
+    const request = http.getRequest<Request>();
+    const problem = toProblem(exception, request.originalUrl);
+    http
+      .getResponse<Response>()
+      .status(problem.status)
+      .type('application/problem+json')
+      .send(problem);
+  }
+}

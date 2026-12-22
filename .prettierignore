@@ -1,0 +1,8 @@
+node_modules
+dist
+package-lock.json
+apps/web/src/api/generated
+docs
+CLAUDE.md
+test-results
+playwright-report

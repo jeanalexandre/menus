@@ -1,0 +1,75 @@
+/* Ardoise design tokens (docs/ux.md, « Direction visuelle »).
+   Light theme by default, dark theme when the system asks for it.
+   The accent is green; the other accents arrive with the theme-choice feature. */
+:root {
+  --surface: #f4f6f5;
+  --surface-raised: #ffffff;
+  --ink: #161a1d;
+  --muted: #55606a;
+  --border: #d9dfe2;
+  --border-strong: #6b7780;
+  --brand: #3f6b00;
+  --brand-ink: #ffffff;
+  --brand-text: #3f6b00;
+  --success: #1f6b35;
+  --success-surface: #e1f2e5;
+  --warning: #7a4e00;
+  --warning-surface: #fbe9c2;
+  --danger: #b3261e;
+
+  --radius: 4px;
+  --radius-s: 3px;
+  --pad: 12px;
+  --gap: 8px;
+  --gap-s: 4px;
+  --target: 44px;
+  --thumb: 40px;
+  --slot: 52px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #161a1d;
+    --surface-raised: #20262b;
+    --ink: #f2f4f3;
+    --muted: #a3adb3;
+    --border: #333c43;
+    --border-strong: #7c8890;
+    --brand: #c8f560;
+    --brand-ink: #161a1d;
+    --brand-text: #c8f560;
+    --success: #8fe0a0;
+    --success-surface: #1d2e24;
+    --warning: #ffc857;
+    --warning-surface: #33290f;
+    --danger: #ff8a7a;
+    color-scheme: dark;
+  }
+}
+
+/* Tailwind utilities (bg-surface, text-ink, p-pad, gap-gap, rounded-base…) read the variables above. */
+@theme inline {
+  --color-*: initial;
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-text: var(--brand-text);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-danger: var(--danger);
+  --radius-base: var(--radius);
+  --radius-s: var(--radius-s);
+  --spacing-pad: var(--pad);
+  --spacing-gap: var(--gap);
+  --spacing-gap-s: var(--gap-s);
+  --spacing-target: var(--target);
+  --font-sans: system-ui, sans-serif;
+}

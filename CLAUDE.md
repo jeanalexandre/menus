@@ -7,8 +7,6 @@ Livre de recettes, menu de la semaine proposé par règles, liste de courses hor
 - Documentation tenue par les agents : `README.md` (installer, lancer), `docs/architecture.md` (modules, modèle de données, flux hors connexion).
 
 ## Commandes de qualité
-Le dépôt est vide : ces commandes décrivent la cible. L'issue de socle crée les scripts ; retirer cette phrase une fois le socle livré.
-
 | Besoin | Commande |
 |---|---|
 | Installation | `npm ci` |
