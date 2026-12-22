@@ -9,6 +9,9 @@ export COMPOSE_PROJECT_NAME=menus-smoke
 # Throwaway password for this run only; nothing is written to disk.
 DB_PASSWORD="$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 export DB_PASSWORD
+AUTH_USERNAME=smoke
+AUTH_PASSWORD="$DB_PASSWORD"
+export AUTH_USERNAME AUTH_PASSWORD
 compose="docker compose -f docker-compose.prod.yml"
 
 cleanup() { $compose down --volumes --remove-orphans >/dev/null 2>&1 || true; }

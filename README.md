@@ -38,6 +38,7 @@ Le déploiement se branche à la main ; le dépôt fournit `docker-compose.prod.
    - `DB_PASSWORD` (obligatoire, généré par Coolify) : sans lui, le compose refuse de démarrer ;
    - `DB_NAME`, `DB_USER` (défaut `menus`) ;
    - `CORS_ORIGINS` (facultatif, vide : même origine seulement).
+   - `AUTH_USERNAME`, `AUTH_PASSWORD` (obligatoires) : identifiant et mot de passe du compte du foyer, créé au premier démarrage ;
 3. Domaine : associer le service `app`, port interne `3000`. Aucun port n'est publié par le compose.
 4. Volumes à sauvegarder : `db-data` (données PostgreSQL) et `photos` (photos des recettes, montés sur `/data/photos`).
 5. Déploiement à chaque merge sur `main` : activer le déploiement automatique (webhook GitHub) de la ressource.

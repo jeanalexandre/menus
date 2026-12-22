@@ -19,7 +19,7 @@ Monorepo à workspaces npm. Choix techniques : `docs/stack.md`.
 - **Local** : `docker compose` lance `db` (PostgreSQL 18), `flyway` (migrate, terminé avant `app`) et `app` (image du `Dockerfile` : l'API sert `apps/web/dist`).
 
 ## Décisions qui engagent la suite
-- **Configuration** : tout paramètre et tout secret vient de l'environnement ; `loadConfig` refuse de démarrer en nommant toutes les variables obligatoires absentes. Toute variable obligatoire ajoutée va aussi dans `docker-compose.prod.yml` (avec `:?`), `.env.example` et le README.
+- **Configuration** : tout paramètre et tout secret vient de l'environnement ; `loadConfig` refuse de démarrer en nommant toutes les variables obligatoires absentes. Toute variable obligatoire ajoutée va aussi dans `docker-compose.prod.yml` (avec `:?`), `.env.example` et le README. Le compte du foyer (`AUTH_USERNAME`, `AUTH_PASSWORD`) est relu par `loadAuthConfig`, hors de `loadConfig`.
 - **Photos** : les fichiers s'écrivent sous `/data/photos`, seul chemin inscriptible de l'image, porté par le volume `photos`.
 - **Session** : `AuthGuard` est global (`APP_GUARD`) : toute route d'API répond 401 sans cookie `session` valide, sauf celles marquées `@Public()` (santé, connexion, déconnexion). Une nouvelle route est donc protégée par défaut. Le garde pose `request.session` (`{ userId, householdId }`), lisible par `@CurrentSession()`.
 - **Foyer** : toute donnée métier est rattachée au `household_id` de la session, jamais à un identifiant fourni par le client. Tables `households` et `users` (V2) ; le compte est créé au démarrage depuis `AUTH_USERNAME` et `AUTH_PASSWORD` s'il n'existe pas (`AuthBootstrapService`), sans jamais modifier un compte existant.

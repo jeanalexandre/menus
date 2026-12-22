@@ -28,6 +28,11 @@ describe('production compose file', () => {
   it('requires the database password from the environment', () => {
     expect(compose).toMatch(/\$\{DB_PASSWORD:\?/);
   });
+
+  it('relays the household account variables as required', () => {
+    expect(compose).toMatch(/AUTH_USERNAME: \$\{AUTH_USERNAME:\?/);
+    expect(compose).toMatch(/AUTH_PASSWORD: \$\{AUTH_PASSWORD:\?/);
+  });
 });
 
 describe('production image', () => {
