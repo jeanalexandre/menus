@@ -1,15 +1,24 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue';
 import type { Component } from 'vue';
 
-defineProps<{ src: string | null; icon: Component; large?: boolean }>();
+const props = defineProps<{ src: string | null; icon: Component; large?: boolean }>();
+
+// A photo that cannot load (offline, deleted) gives way to the pictogram.
+const failed = ref(false);
+watch(
+  () => props.src,
+  () => (failed.value = false),
+);
 </script>
 
 <template>
   <img
-    v-if="src"
+    v-if="src && !failed"
     :src="src"
     alt=""
     :class="['rounded-s object-cover', large ? 'aspect-video w-full' : 'size-thumb flex-none']"
+    @error="failed = true"
   />
   <span
     v-else

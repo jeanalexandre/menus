@@ -276,6 +276,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/shopping-lists/{weekStart}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ShoppingController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shopping-lists/{weekStart}/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ShoppingController_checks"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -424,6 +456,49 @@ export interface components {
         MenuUsesDto: {
             /** @description Meals and extras of the current and later weeks that use the recipe. */
             count: number;
+        };
+        AmountDto: {
+            quantity: number;
+            /** @enum {string} */
+            unit: "g" | "kg" | "ml" | "cl" | "l" | "piece" | "tablespoon" | "teaspoon" | "pinch" | "slice" | "can" | "sachet";
+        };
+        ShoppingItemDto: {
+            ingredientId: number;
+            name: string;
+            /** @enum {string} */
+            aisle: "produce" | "butcher" | "fishmonger" | "dairy" | "grocery" | "bakery" | "frozen" | "drinks" | "other";
+            hasPhoto: boolean;
+            /** @description One amount per family of units; several when the units cannot be added. */
+            amounts: components["schemas"]["AmountDto"][];
+            /** @description Recipes the ingredient comes from. */
+            recipes: string[];
+            /** @description "J’ai déjà": the item is in stock. */
+            inStock: boolean;
+            /** @description Moment of the last stock check, ms. */
+            stockAt: number | null;
+            /** @description "Au magasin": the item is taken. */
+            taken: boolean;
+            /** @description Moment of the last taken check, ms. */
+            takenAt: number | null;
+        };
+        ShoppingListDto: {
+            /**
+             * @description Monday of the week.
+             * @example 2026-12-28
+             */
+            weekStart: string;
+            items: components["schemas"]["ShoppingItemDto"][];
+        };
+        CheckDto: {
+            ingredientId: number;
+            /** @enum {string} */
+            kind: "stock" | "taken";
+            checked: boolean;
+            /** @description Moment of the gesture on the device, in ms since 1970. */
+            at: number;
+        };
+        ChecksDto: {
+            checks: components["schemas"]["CheckDto"][];
         };
     };
     responses: never;
@@ -998,6 +1073,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MenuUsesDto"];
+                };
+            };
+        };
+    };
+    ShoppingController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                weekStart: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShoppingListDto"];
+                };
+            };
+            /** @description The date is not a Monday. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ShoppingController_checks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                weekStart: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecksDto"];
+            };
+        };
+        responses: {
+            /** @description Records checks, the latest of each item winning, and returns the list. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShoppingListDto"];
                 };
             };
         };

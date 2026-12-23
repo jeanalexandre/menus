@@ -66,4 +66,5 @@ Workspaces npm. Le client d'API généré vit dans `apps/web/src/api/generated/`
 ## Versions épinglées
 - `@playwright/test` 1.66, comme `.factory/Dockerfile`.
 - `typescript` 6, `vite-plugin-pwa` 2, `eslint-config-prettier` (désactive les règles de style d'ESLint que Prettier tient).
+- `fake-indexeddb` (dépendance de développement du front) : IndexedDB dans les tests Vitest de la liste de courses.
 - `express` et `pino`, `pino-http` : dépendances directes de l'API (fichiers statiques ; sorties de `nestjs-pino`).
