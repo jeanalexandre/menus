@@ -1,5 +1,7 @@
+import { ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
 import { existsSync } from 'node:fs';
@@ -15,9 +17,11 @@ export function configureApp(
   app.useLogger(app.get(Logger));
   app.setGlobalPrefix('api');
   app.use(helmet());
+  app.use(cookieParser());
   // No origin is allowed unless CORS_ORIGINS lists it: the web app is served by the API itself.
   app.enableCors({ origin: config.corsOrigins });
   app.useGlobalFilters(new ProblemDetailsFilter());
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
 
   const { webDist } = config;
   if (webDist && existsSync(webDist)) {

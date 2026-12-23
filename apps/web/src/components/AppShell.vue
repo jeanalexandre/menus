@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { BookOpen, CalendarDays, Settings as SettingsIcon, ShoppingCart } from 'lucide-vue-next';
+import { useRouter } from 'vue-router';
+import { signOut } from '../auth/session';
+import {
+  BookOpen,
+  CalendarDays,
+  Settings as SettingsIcon,
+  ShoppingCart,
+  LogOut,
+} from 'lucide-vue-next';
 
 const sections = [
   { to: '/livre', label: 'Livre', icon: BookOpen },
@@ -7,6 +15,13 @@ const sections = [
   { to: '/courses', label: 'Courses', icon: ShoppingCart },
   { to: '/reglages', label: 'Réglages', icon: SettingsIcon },
 ];
+
+const router = useRouter();
+
+async function logout() {
+  await signOut();
+  await router.push({ name: 'login' });
+}
 </script>
 
 <template>
@@ -27,6 +42,14 @@ const sections = [
         <component :is="section.icon" :size="20" aria-hidden="true" />
         {{ section.label }}
       </RouterLink>
+      <button
+        type="button"
+        class="flex min-h-target flex-1 flex-col items-center justify-center gap-gap-s text-[11px] font-semibold uppercase text-muted md:mt-auto md:flex-none md:flex-row md:justify-start md:gap-gap md:rounded-base md:px-pad"
+        @click="logout"
+      >
+        <LogOut :size="20" aria-hidden="true" />
+        Se déconnecter
+      </button>
     </nav>
   </div>
 </template>

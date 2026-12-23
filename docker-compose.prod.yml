@@ -40,6 +40,8 @@ services:
       DB_USER: ${DB_USER:-menus}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
       CORS_ORIGINS: ${CORS_ORIGINS:-}
+      AUTH_USERNAME: ${AUTH_USERNAME:?Set AUTH_USERNAME}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:?Set AUTH_PASSWORD}
     volumes:
       - photos:/data/photos
     depends_on:

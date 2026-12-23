@@ -2,6 +2,9 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { LoggerModule } from 'nestjs-pino';
 import { loadConfig } from './config.js';
+import { AuthModule } from './auth/auth.module.js';
+import { Household } from './auth/household.entity.js';
+import { User } from './auth/user.entity.js';
 import { Greeting } from './greetings/greeting.entity.js';
 import { GreetingsModule } from './greetings/greetings.module.js';
 import { HealthController } from './health/health.controller.js';
@@ -10,17 +13,22 @@ import { HealthController } from './health/health.controller.js';
   imports: [
     // pino writes one JSON object per line on stdout.
     LoggerModule.forRoot({
-      pinoHttp: { autoLogging: { ignore: (req) => req.url === '/api/health' } },
+      pinoHttp: {
+        autoLogging: { ignore: (req) => req.url === '/api/health' },
+        // Never log the session cookie.
+        redact: ['req.headers.cookie', 'req.headers.authorization', 'res.headers["set-cookie"]'],
+      },
     }),
     TypeOrmModule.forRootAsync({
       useFactory: () => ({
         type: 'postgres' as const,
         ...loadConfig().db,
-        entities: [Greeting],
+        entities: [Greeting, Household, User],
         // The schema belongs to the Flyway migrations, never to the ORM.
         synchronize: false,
       }),
     }),
+    AuthModule,
     GreetingsModule,
   ],
   controllers: [HealthController],
