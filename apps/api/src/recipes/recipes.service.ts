@@ -15,7 +15,7 @@ import { toIngredientDto } from './ingredients.service.js';
 import type { RecipeDto, RecipeSummaryDto } from './recipe.dto.js';
 import { Recipe, RecipeLine } from './recipe.entity.js';
 
-function toSummary(row: Recipe): RecipeSummaryDto {
+export function toSummary(row: Recipe): RecipeSummaryDto {
   return {
     id: row.id,
     name: row.name,

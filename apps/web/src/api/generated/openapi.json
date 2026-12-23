@@ -503,6 +503,264 @@
           "ingredients"
         ]
       }
+    },
+    "/api/menu-weeks/{weekStart}": {
+      "get": {
+        "operationId": "MenuController_week",
+        "parameters": [
+          {
+            "name": "weekStart",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuWeekDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The date is not a Monday."
+          }
+        },
+        "tags": [
+          "menu"
+        ]
+      }
+    },
+    "/api/menu-weeks/{weekStart}/slots/{day}/{meal}": {
+      "put": {
+        "operationId": "MenuController_setActive",
+        "parameters": [
+          {
+            "name": "weekStart",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "meal",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetActiveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Turns a slot on or off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuWeekDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "menu"
+        ]
+      }
+    },
+    "/api/menu-weeks/{weekStart}/proposal": {
+      "post": {
+        "operationId": "MenuController_propose",
+        "parameters": [
+          {
+            "name": "weekStart",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Fills every active slot, replacing the menu.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuWeekDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "menu"
+        ]
+      }
+    },
+    "/api/menu-weeks/{weekStart}/extras": {
+      "post": {
+        "operationId": "MenuController_addExtra",
+        "parameters": [
+          {
+            "name": "weekStart",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddExtraDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuWeekDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "menu"
+        ]
+      }
+    },
+    "/api/menu-weeks/{weekStart}/extras/{id}": {
+      "delete": {
+        "operationId": "MenuController_removeExtra",
+        "parameters": [
+          {
+            "name": "weekStart",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuWeekDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "menu"
+        ]
+      }
+    },
+    "/api/preferences": {
+      "put": {
+        "operationId": "MenuController_setPreferences",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferencesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferencesDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "menu"
+        ]
+      }
+    },
+    "/api/recipes/{id}/menu-uses": {
+      "get": {
+        "operationId": "MenuController_uses",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuUsesDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "menu"
+        ]
+      }
     }
   },
   "info": {
@@ -900,6 +1158,224 @@
         "required": [
           "name",
           "aisle"
+        ]
+      },
+      "PreferencesDto": {
+        "type": "object",
+        "properties": {
+          "minQuick": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "minFreezable": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 7
+          }
+        },
+        "required": [
+          "minQuick",
+          "minFreezable"
+        ]
+      },
+      "MenuRecipeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "protein": {
+            "type": "string",
+            "enum": [
+              "beef",
+              "pork",
+              "chicken",
+              "other-poultry",
+              "lamb",
+              "fish",
+              "seafood",
+              "eggs",
+              "vegetarian"
+            ],
+            "nullable": true
+          },
+          "starch": {
+            "type": "string",
+            "enum": [
+              "rice",
+              "pasta",
+              "potatoes",
+              "semolina-wheat",
+              "legumes",
+              "bread-dough",
+              "none"
+            ],
+            "nullable": true
+          },
+          "quick": {
+            "type": "boolean"
+          },
+          "freezable": {
+            "type": "boolean"
+          },
+          "hasPhoto": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "protein",
+          "starch",
+          "quick",
+          "freezable",
+          "hasPhoto"
+        ]
+      },
+      "MenuSlotDto": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "0 is Monday."
+          },
+          "meal": {
+            "type": "string",
+            "enum": [
+              "lunch",
+              "dinner"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "recipe": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MenuRecipeDto"
+              }
+            ]
+          },
+          "servings": {
+            "type": "object",
+            "nullable": true,
+            "description": "Servings planned for this meal."
+          },
+          "part": {
+            "type": "number",
+            "enum": [
+              1,
+              2
+            ],
+            "nullable": true,
+            "description": "Which meal of its plat this was proposed as; null for a single meal."
+          }
+        },
+        "required": [
+          "day",
+          "meal",
+          "active",
+          "recipe",
+          "servings",
+          "part"
+        ]
+      },
+      "MenuExtraDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "servings": {
+            "type": "number"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/RecipeSummaryDto"
+          }
+        },
+        "required": [
+          "id",
+          "servings",
+          "recipe"
+        ]
+      },
+      "MenuWeekDto": {
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "example": "2026-12-28",
+            "description": "Monday of the week."
+          },
+          "dishCount": {
+            "type": "number",
+            "description": "Recipes of type dish in the book."
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/PreferencesDto"
+          },
+          "slots": {
+            "description": "The 14 slots, Monday lunch first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MenuSlotDto"
+            }
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MenuExtraDto"
+            }
+          }
+        },
+        "required": [
+          "weekStart",
+          "dishCount",
+          "preferences",
+          "slots",
+          "extras"
+        ]
+      },
+      "SetActiveDto": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "active"
+        ]
+      },
+      "AddExtraDto": {
+        "type": "object",
+        "properties": {
+          "recipeId": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "recipeId"
+        ]
+      },
+      "MenuUsesDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "description": "Meals and extras of the current and later weeks that use the recipe."
+          }
+        },
+        "required": [
+          "count"
         ]
       }
     }
