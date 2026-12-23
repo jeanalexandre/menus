@@ -39,11 +39,18 @@ export async function openProposedMenu(page: Page): Promise<void> {
   const propose = page.getByRole('button', { name: 'Proposer un menu' });
   const again = page.getByRole('button', { name: 'Reproposer tout' });
   await expect(propose.or(again)).toBeVisible();
+  // A week already proposed shows its old handles while the new proposal is computed:
+  // wait for the answer, or a test would read meals that are about to be replaced.
+  const proposed = page.waitForResponse(
+    (response) => /\/api\/menu-weeks\/[^/]+\/proposal$/.test(response.url()) && response.ok(),
+  );
   if (await propose.isVisible()) {
     await propose.click();
   } else {
     await again.click();
     await page.getByRole('button', { name: 'Reproposer', exact: true }).click();
   }
+  await proposed;
+  await expect(page.getByText('Proposition en cours…')).toHaveCount(0);
   await expect(page.getByTestId('slot').first().getByTestId('handle')).toBeVisible();
 }
