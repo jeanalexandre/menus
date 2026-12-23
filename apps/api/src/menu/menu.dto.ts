@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBoolean, IsInt, Max, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsBoolean, IsIn, IsInt, IsOptional, Max, Min, ValidateNested } from 'class-validator';
 import {
   MAX_MIN_PER_WEEK,
   MEALS,
@@ -29,6 +30,47 @@ export class SetActiveDto {
   @ApiProperty()
   @IsBoolean()
   active: boolean;
+}
+
+export class SetMealDto {
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'The dish, or null to empty the slot.',
+  })
+  @IsOptional()
+  @IsInt()
+  recipeId: number | null;
+
+  @ApiProperty({ required: false, minimum: 1, description: 'Defaults to a plat’s servings.' })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  servings?: number;
+}
+
+export class SlotRefDto {
+  @ApiProperty({ minimum: 0, maximum: 6 })
+  @IsInt()
+  @Min(0)
+  @Max(6)
+  day: number;
+
+  @ApiProperty({ enum: MEALS })
+  @IsIn(MEALS)
+  meal: Meal;
+}
+
+export class SwapDto {
+  @ApiProperty({ type: SlotRefDto })
+  @ValidateNested()
+  @Type(() => SlotRefDto)
+  from: SlotRefDto;
+
+  @ApiProperty({ type: SlotRefDto })
+  @ValidateNested()
+  @Type(() => SlotRefDto)
+  to: SlotRefDto;
 }
 
 export class AddExtraDto {

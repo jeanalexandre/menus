@@ -293,3 +293,68 @@ export function proposeMenu(input: ProposeInput): ProposeResult {
   }
   return { slots: best!.slots };
 }
+
+/**
+ * Which meal of its plat each slot is, for the recipes held by every slot (`null` when empty).
+ * Same pairing as `evaluateMenu`: the meals of a recipe go two by two in slot order, and a lone
+ * meal belongs to no pair.
+ */
+export function assignParts(recipeIds: (number | null)[]): (1 | 2 | null)[] {
+  const parts: (1 | 2 | null)[] = recipeIds.map(() => null);
+  const open = new Map<number, number>();
+  recipeIds.forEach((id, index) => {
+    if (id === null) return;
+    const first = open.get(id);
+    if (first === undefined) {
+      open.set(id, index);
+      return;
+    }
+    parts[first] = 1;
+    parts[index] = 2;
+    open.delete(id);
+  });
+  return parts;
+}
+
+/** Identifies a violation by what it is about, not by the days it happens to list. */
+function violationKey(violation: MenuViolation): string {
+  switch (violation.rule) {
+    case 'protein':
+    case 'starch':
+      return `${violation.rule}:${violation.value}`;
+    case 'gap':
+      return `gap:${violation.recipe}`;
+    default:
+      return violation.rule;
+  }
+}
+
+export interface RankedCandidate<T extends MenuDish = MenuDish> {
+  recipe: T;
+  /** Rules the menu breaks with this candidate and did not break without it. */
+  violations: MenuViolation[];
+}
+
+/**
+ * Judges each candidate for the slot `index` by evaluating the menu with it in place. Candidates
+ * that add no violation come first; each group keeps the order it was given.
+ */
+export function rankCandidates<T extends MenuDish>(
+  meals: MenuMeal[],
+  prefs: MenuPreferences,
+  index: number,
+  candidates: T[],
+): RankedCandidate<T>[] {
+  const before = new Set(evaluateMenu(meals, prefs).violations.map(violationKey));
+  const others = meals.filter((m) => m.index !== index);
+  const ranked = candidates.map((recipe) => ({
+    recipe,
+    violations: evaluateMenu([...others, { index, recipe }], prefs).violations.filter(
+      (v) => !before.has(violationKey(v)),
+    ),
+  }));
+  return [
+    ...ranked.filter((r) => r.violations.length === 0),
+    ...ranked.filter((r) => r.violations.length > 0),
+  ];
+}

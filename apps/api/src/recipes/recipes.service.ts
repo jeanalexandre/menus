@@ -24,6 +24,8 @@ export function toSummary(row: Recipe): RecipeSummaryDto {
     freezable: row.freezable,
     servings: row.servings,
     hasPhoto: row.hasPhoto,
+    protein: row.protein as Protein | null,
+    starch: row.starch as Starch | null,
   };
 }
 
@@ -31,8 +33,6 @@ function toDto(row: Recipe): RecipeDto {
   return {
     ...toSummary(row),
     instructions: row.instructions,
-    protein: row.protein as Protein | null,
-    starch: row.starch as Starch | null,
     visibility: row.visibility,
     lines: [...row.lines]
       .sort((a, b) => a.position - b.position)

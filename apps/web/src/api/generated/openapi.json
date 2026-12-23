@@ -593,6 +593,108 @@
         ]
       }
     },
+    "/api/menu-weeks/{weekStart}/slots/{day}/{meal}/meal": {
+      "put": {
+        "operationId": "MenuController_setMeal",
+        "parameters": [
+          {
+            "name": "weekStart",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "meal",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetMealDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Puts a dish in a slot, changes its servings, or empties it. Rules never refuse it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuWeekDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The slot is off, or the recipe is not a dish."
+          }
+        },
+        "tags": [
+          "menu"
+        ]
+      }
+    },
+    "/api/menu-weeks/{weekStart}/swap": {
+      "post": {
+        "operationId": "MenuController_swap",
+        "parameters": [
+          {
+            "name": "weekStart",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwapDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Swaps the meals of two active slots; onto an empty one, the meal moves.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuWeekDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "One of the slots is off."
+          }
+        },
+        "tags": [
+          "menu"
+        ]
+      }
+    },
     "/api/menu-weeks/{weekStart}/proposal": {
       "post": {
         "operationId": "MenuController_propose",
@@ -928,6 +1030,34 @@
           },
           "hasPhoto": {
             "type": "boolean"
+          },
+          "protein": {
+            "type": "string",
+            "enum": [
+              "beef",
+              "pork",
+              "chicken",
+              "other-poultry",
+              "lamb",
+              "fish",
+              "seafood",
+              "eggs",
+              "vegetarian"
+            ],
+            "nullable": true
+          },
+          "starch": {
+            "type": "string",
+            "enum": [
+              "rice",
+              "pasta",
+              "potatoes",
+              "semolina-wheat",
+              "legumes",
+              "bread-dough",
+              "none"
+            ],
+            "nullable": true
           }
         },
         "required": [
@@ -937,7 +1067,9 @@
           "quick",
           "freezable",
           "servings",
-          "hasPhoto"
+          "hasPhoto",
+          "protein",
+          "starch"
         ]
       },
       "RecipeLineInputDto": {
@@ -1148,9 +1280,6 @@
           "hasPhoto": {
             "type": "boolean"
           },
-          "instructions": {
-            "type": "string"
-          },
           "protein": {
             "type": "string",
             "enum": [
@@ -1179,6 +1308,9 @@
             ],
             "nullable": true
           },
+          "instructions": {
+            "type": "string"
+          },
           "visibility": {
             "type": "string",
             "example": "private"
@@ -1198,9 +1330,9 @@
           "freezable",
           "servings",
           "hasPhoto",
-          "instructions",
           "protein",
           "starch",
+          "instructions",
           "visibility",
           "lines"
         ]
@@ -1426,6 +1558,60 @@
         },
         "required": [
           "active"
+        ]
+      },
+      "SetMealDto": {
+        "type": "object",
+        "properties": {
+          "recipeId": {
+            "type": "number",
+            "nullable": true,
+            "description": "The dish, or null to empty the slot."
+          },
+          "servings": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Defaults to a plat’s servings."
+          }
+        },
+        "required": [
+          "recipeId"
+        ]
+      },
+      "SlotRefDto": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "meal": {
+            "type": "string",
+            "enum": [
+              "lunch",
+              "dinner"
+            ]
+          }
+        },
+        "required": [
+          "day",
+          "meal"
+        ]
+      },
+      "SwapDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/SlotRefDto"
+          },
+          "to": {
+            "$ref": "#/components/schemas/SlotRefDto"
+          }
+        },
+        "required": [
+          "from",
+          "to"
         ]
       },
       "AddExtraDto": {
