@@ -7,5 +7,7 @@ if (existsSync('.env')) process.loadEnvFile('.env');
 export default defineConfig({
   testDir: 'e2e',
   reporter: 'line',
+  // All the tests share one household and one menu week: two workers would re-propose it under each other.
+  workers: 1,
   use: { baseURL: `http://localhost:${process.env.APP_PORT ?? 8080}` },
 });
