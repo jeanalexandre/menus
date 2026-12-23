@@ -1,0 +1,74 @@
+# Runs on every pull request what the factory agents cannot run in their container
+# (no Docker there): the local stack and the end-to-end tests, after the other
+# quality commands of CLAUDE.md. The factory waits for the `ci` job before a review.
+# Agents never edit this file.
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Format
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Types
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Audit
+        run: npm audit --audit-level=high
+
+      # Same pattern as scripts/smoke-prod.sh: a secret made for this run only.
+      - name: Throwaway credentials for the local stack
+        run: |
+          secret="$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+          echo "::add-mask::$secret"
+          {
+            echo "DB_PASSWORD=$secret"
+            echo "AUTH_USERNAME=ci"
+            echo "AUTH_PASSWORD=$secret"
+          } >> "$GITHUB_ENV"
+
+      - name: Browser for the end-to-end tests
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: npm run e2e
+
+      - name: Production image smoke test
+        run: npm run smoke:prod
+
+      # The dev sent to fix a red run only gets the end of this job's log.
+      - name: Logs of the local stack
+        if: failure()
+        run: docker compose logs --tail 80 || true
