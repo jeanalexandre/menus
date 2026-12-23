@@ -348,7 +348,7 @@ describe('MenuWeek', () => {
   it('lays the week out as a list on phones and a 7-column grid on desktop', async () => {
     const wrapper = await mountMenu(week(WEEK, proposed()));
     const days = wrapper.get('[data-testid="days"]');
-    expect(days.classes()).toContain('md:grid-cols-7');
+    expect(days.classes()).toContain('md:grid');
     expect(days.classes()).toContain('flex-col');
   });
 

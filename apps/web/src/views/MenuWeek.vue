@@ -232,8 +232,8 @@ function openSlot(slot: SlotRef) {
   screen.value = 'panel';
 }
 
-function changeServings(servings: number) {
-  const cell = selected.value && slotAt(selected.value);
+function changeServings(servings: number, slot: SlotRef | null = selected.value) {
+  const cell = slot && slotAt(slot);
   if (!cell?.recipe || servings < 1) return;
   const recipe = book.value.find((r) => r.id === cell.recipe!.id);
   // The book holds the dish; if it is not loaded yet, the slot's own copy carries what is needed.
@@ -244,8 +244,7 @@ function changeServings(servings: number) {
   );
 }
 
-function empty() {
-  const slot = selected.value;
+function empty(slot: SlotRef | null = selected.value) {
   closeSlot();
   if (slot) return setMeal(slot, null, null);
 }
@@ -272,6 +271,12 @@ async function loadBook() {
   } catch {
     bookState.value = 'failed';
   }
+}
+
+/** The cell's own Replace action: opens ReplaceMeal for that slot without the panel. */
+function replaceFrom(slot: SlotRef) {
+  selected.value = { day: slot.day, meal: slot.meal };
+  return openScreen('replace');
 }
 
 async function openScreen(next: 'replace' | 'book') {
@@ -455,14 +460,32 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
         </div>
       </div>
 
-      <div data-testid="days" class="flex flex-col gap-gap md:grid md:grid-cols-7 md:items-start">
+      <div
+        data-testid="days"
+        class="flex flex-col gap-gap md:grid md:grid-cols-[48px_repeat(7,minmax(0,1fr))] md:grid-rows-[auto_auto_auto] md:gap-gap-s"
+      >
+        <span
+          v-for="(meal, row) in ['Midi', 'Soir']"
+          :key="meal"
+          data-testid="row-label"
+          :style="{ gridColumn: 1, gridRow: row + 2 }"
+          class="hidden self-center text-[11px] font-semibold uppercase text-muted md:block"
+        >
+          {{ meal }}
+        </span>
         <section
           v-for="day in days"
           :key="day.day"
           data-testid="day"
-          class="flex min-w-0 flex-col gap-gap-s"
+          class="flex min-w-0 flex-col gap-gap-s md:contents"
         >
-          <h3 class="text-[11px] font-semibold uppercase text-muted">{{ day.heading }}</h3>
+          <h3
+            data-testid="day-heading"
+            :style="{ gridColumn: day.day + 2, gridRow: 1 }"
+            class="text-[11px] font-semibold uppercase text-muted md:text-center"
+          >
+            {{ day.heading }}
+          </h3>
           <SlotCell
             v-for="slot in day.slots"
             :key="slot.meal"
@@ -470,8 +493,12 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
             :proposed="proposed"
             :dragging="isDragged(slot)"
             :drop="dropOn(slot)"
+            :style="{ gridColumn: slot.day + 2, gridRow: slot.meal === 'lunch' ? 2 : 3 }"
             @toggle="setActive(slot.day, slot.meal, $event)"
             @open="openSlot(slot)"
+            @replace="replaceFrom(slot)"
+            @empty="empty(slot)"
+            @servings="changeServings($event, slot)"
             @grab="drag.grab({ day: slot.day, meal: slot.meal }, $event)"
           />
         </section>
@@ -500,10 +527,10 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
         "
         :busy="busy"
         @close="closeSlot"
-        @servings="changeServings"
+        @servings="changeServings($event)"
         @replace="openScreen('replace')"
         @choose="openScreen('book')"
-        @empty="empty"
+        @empty="empty()"
         @swap="swap(selected!, $event)"
       />
       <template v-if="selected && (screen === 'replace' || screen === 'book')">
