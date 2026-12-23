@@ -8,6 +8,10 @@ export interface ProblemDetails {
   status: number;
   detail?: string;
   instance?: string;
+  /** The resource that already exists, on a 409. */
+  existing?: unknown;
+  /** Field errors by key, on a 400 about a form. */
+  errors?: Record<string, string>;
 }
 
 function detailOf(exception: HttpException): string | undefined {
@@ -20,6 +24,14 @@ function detailOf(exception: HttpException): string | undefined {
 export function toProblem(exception: unknown, instance: string): ProblemDetails {
   if (exception instanceof HttpException) {
     const status = exception.getStatus();
+    const body = exception.getResponse();
+    const extensions =
+      typeof body === 'object'
+        ? (({ existing, errors }: ProblemDetails) => ({
+            ...(existing === undefined ? {} : { existing }),
+            ...(errors === undefined ? {} : { errors }),
+          }))(body as ProblemDetails)
+        : {};
     return {
       type: 'about:blank',
       title:
@@ -31,6 +43,7 @@ export function toProblem(exception: unknown, instance: string): ProblemDetails 
       status,
       detail: detailOf(exception),
       instance,
+      ...extensions,
     };
   }
   return { type: 'about:blank', title: 'Internal Server Error', status: 500, instance };

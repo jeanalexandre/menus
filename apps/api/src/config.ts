@@ -2,6 +2,7 @@ export interface Config {
   port: number;
   corsOrigins: string[];
   webDist: string | undefined;
+  photosDir: string;
   db: { host: string; port: number; database: string; username: string; password: string };
 }
 
@@ -21,6 +22,7 @@ export function loadConfig(env: Env = process.env): Config {
       .map((origin) => origin.trim())
       .filter(Boolean),
     webDist: env.WEB_DIST || undefined,
+    photosDir: env.PHOTOS_DIR || '/data/photos',
     db: {
       host: env.DB_HOST ?? 'localhost',
       port: Number(env.DB_PORT ?? 5432),

@@ -21,6 +21,12 @@ describe('loadConfig', () => {
     });
   });
 
+  it('stores photos under /data/photos unless PHOTOS_DIR says otherwise', () => {
+    const env = { DB_NAME: 'm', DB_USER: 'u', DB_PASSWORD: 'p' };
+    expect(loadConfig(env).photosDir).toBe('/data/photos');
+    expect(loadConfig({ ...env, PHOTOS_DIR: '/tmp/p' }).photosDir).toBe('/tmp/p');
+  });
+
   it('allows no cross-origin caller by default', () => {
     expect(loadConfig({ DB_NAME: 'm', DB_USER: 'u', DB_PASSWORD: 'p' }).corsOrigins).toEqual([]);
   });

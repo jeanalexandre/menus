@@ -91,5 +91,6 @@
   --spacing-gap: var(--gap);
   --spacing-gap-s: var(--gap-s);
   --spacing-target: var(--target);
+  --spacing-thumb: var(--thumb);
   --font-sans: system-ui, sans-serif;
 }

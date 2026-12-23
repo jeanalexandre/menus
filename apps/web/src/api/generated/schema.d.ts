@@ -84,6 +84,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RecipesController_list"];
+        put?: never;
+        post: operations["RecipesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recipes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RecipesController_get"];
+        put: operations["RecipesController_update"];
+        post?: never;
+        delete: operations["RecipesController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recipes/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RecipesController_photo"];
+        put?: never;
+        post: operations["RecipesController_setPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ingredients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["IngredientsController_search"];
+        put?: never;
+        post: operations["IngredientsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ingredients/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["IngredientsController_photo"];
+        put?: never;
+        post: operations["IngredientsController_setPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -102,6 +182,78 @@ export interface components {
         GreetingDto: {
             id: number;
             message: string;
+        };
+        RecipeSummaryDto: {
+            id: number;
+            name: string;
+            /** @enum {string} */
+            type: "dish" | "pastry" | "appetizer" | "other";
+            quick: boolean;
+            freezable: boolean;
+            servings: number;
+            hasPhoto: boolean;
+        };
+        RecipeLineInputDto: {
+            ingredientId: number;
+            quantity: number;
+            /** @enum {string} */
+            unit: "g" | "kg" | "ml" | "cl" | "l" | "piece" | "tablespoon" | "teaspoon" | "pinch" | "slice" | "can" | "sachet";
+        };
+        RecipeInputDto: {
+            name: string;
+            /** @enum {string} */
+            type: "dish" | "pastry" | "appetizer" | "other";
+            quick: boolean;
+            freezable: boolean;
+            servings: number;
+            instructions: string;
+            /**
+             * @description Required for a dish.
+             * @enum {string|null}
+             */
+            protein?: "beef" | "pork" | "chicken" | "other-poultry" | "lamb" | "fish" | "seafood" | "eggs" | "vegetarian" | null;
+            /**
+             * @description Required for a dish.
+             * @enum {string|null}
+             */
+            starch?: "rice" | "pasta" | "potatoes" | "semolina-wheat" | "legumes" | "bread-dough" | "none" | null;
+            lines: components["schemas"]["RecipeLineInputDto"][];
+        };
+        IngredientDto: {
+            id: number;
+            name: string;
+            /** @enum {string} */
+            aisle: "produce" | "butcher" | "fishmonger" | "dairy" | "grocery" | "bakery" | "frozen" | "drinks" | "other";
+            hasPhoto: boolean;
+        };
+        RecipeLineDto: {
+            ingredient: components["schemas"]["IngredientDto"];
+            quantity: number;
+            /** @enum {string} */
+            unit: "g" | "kg" | "ml" | "cl" | "l" | "piece" | "tablespoon" | "teaspoon" | "pinch" | "slice" | "can" | "sachet";
+        };
+        RecipeDto: {
+            id: number;
+            name: string;
+            /** @enum {string} */
+            type: "dish" | "pastry" | "appetizer" | "other";
+            quick: boolean;
+            freezable: boolean;
+            servings: number;
+            hasPhoto: boolean;
+            instructions: string;
+            /** @enum {string|null} */
+            protein: "beef" | "pork" | "chicken" | "other-poultry" | "lamb" | "fish" | "seafood" | "eggs" | "vegetarian" | null;
+            /** @enum {string|null} */
+            starch: "rice" | "pasta" | "potatoes" | "semolina-wheat" | "legumes" | "bread-dough" | "none" | null;
+            /** @example private */
+            visibility: string;
+            lines: components["schemas"]["RecipeLineDto"][];
+        };
+        CreateIngredientDto: {
+            name: string;
+            /** @enum {string} */
+            aisle: "produce" | "butcher" | "fishmonger" | "dairy" | "grocery" | "bakery" | "frozen" | "drinks" | "other";
         };
     };
     responses: never;
@@ -225,6 +377,289 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["GreetingDto"][];
                 };
+            };
+        };
+    };
+    RecipesController_list: {
+        parameters: {
+            query?: {
+                /** @description Part of the name. */
+                q?: string;
+                type?: "dish" | "pastry" | "appetizer" | "other";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeSummaryDto"][];
+                };
+            };
+        };
+    };
+    RecipesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeInputDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeDto"];
+                };
+            };
+        };
+    };
+    RecipesController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RecipesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeInputDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RecipesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RecipesController_photo: {
+        parameters: {
+            query?: {
+                size?: "thumb" | "large";
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebP image. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RecipesController_setPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    IngredientsController_search: {
+        parameters: {
+            query?: {
+                /** @description Part of the name, any case or accents. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngredientDto"][];
+                };
+            };
+        };
+    };
+    IngredientsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateIngredientDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngredientDto"];
+                };
+            };
+            /** @description The name is taken; `existing` carries the ingredient. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    IngredientsController_photo: {
+        parameters: {
+            query?: {
+                size?: "thumb" | "large";
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebP image. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    IngredientsController_setPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

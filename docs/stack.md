@@ -34,6 +34,7 @@ Type : application web PWA (installable, liste de courses hors connexion), monor
 | `helmet` | En-têtes de sécurité (la limite de tentatives de connexion est maison : `@nestjs/throttler` compte les requêtes, pas les échecs) |
 | `nestjs-pino` | Logs JSON |
 | `sharp` | Redimensionnement des photos |
+| `@types/multer` | Types de l'envoi de fichiers (`multer` vient avec `@nestjs/platform-express`) |
 | `openapi-typescript`, `openapi-fetch` | Client TypeScript généré depuis OpenAPI |
 | `vite-plugin-pwa`, `workbox-window` | Service worker, mise à jour de l'application |
 | `idb` | Accès à IndexedDB |
