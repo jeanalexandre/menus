@@ -1265,7 +1265,7 @@
             ]
           },
           "servings": {
-            "type": "object",
+            "type": "number",
             "nullable": true,
             "description": "Servings planned for this meal."
           },

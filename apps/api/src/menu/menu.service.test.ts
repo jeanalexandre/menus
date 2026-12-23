@@ -43,7 +43,8 @@ const book: Recipe[] = [
 
 type Where = Record<string, unknown> & { id?: { value: number[] }; weekStart?: unknown };
 
-function matches(row: Record<string, unknown>, where: Where): boolean {
+function matches(item: object, where: Where): boolean {
+  const row = item as Record<string, unknown>;
   return Object.entries(where).every(([key, expected]) => {
     const op = expected as { value?: unknown; type?: string } | null;
     if (op && typeof op === 'object' && 'value' in op) {

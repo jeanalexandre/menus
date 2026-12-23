@@ -73,10 +73,11 @@ export class MenuSlotDto {
   @ApiProperty({ type: MenuRecipeDto, nullable: true })
   recipe: MenuRecipeDto | null;
 
-  @ApiProperty({ nullable: true, description: 'Servings planned for this meal.' })
+  @ApiProperty({ type: Number, nullable: true, description: 'Servings planned for this meal.' })
   servings: number | null;
 
   @ApiProperty({
+    type: Number,
     enum: [1, 2],
     nullable: true,
     description: 'Which meal of its plat this was proposed as; null for a single meal.',

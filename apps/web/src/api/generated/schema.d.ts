@@ -390,7 +390,7 @@ export interface components {
             active: boolean;
             recipe: components["schemas"]["MenuRecipeDto"] | null;
             /** @description Servings planned for this meal. */
-            servings: Record<string, never> | null;
+            servings: number | null;
             /**
              * @description Which meal of its plat this was proposed as; null for a single meal.
              * @enum {number|null}
