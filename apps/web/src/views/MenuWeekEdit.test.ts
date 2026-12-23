@@ -122,8 +122,10 @@ const slot = (w: VueWrapper, day: number, meal: 'lunch' | 'dinner') =>
 const slotText = (w: VueWrapper, day: number, meal: 'lunch' | 'dinner') =>
   slot(w, day, meal).text();
 const rules = (w: VueWrapper) => w.get('[data-testid="rules"]').text();
+/** A button of the open panel or screen: the cells carry their own Replace and Empty actions. */
 const button = (w: VueWrapper, name: string | RegExp) => {
-  const found = w
+  const scope = w.find('[role="dialog"]');
+  const found = (scope.exists() ? scope : w)
     .findAll('button')
     .find((b) => (typeof name === 'string' ? b.text() === name : name.test(b.text())));
   if (!found) throw new Error(`no button ${name}`);
@@ -257,6 +259,43 @@ describe('MenuWeek: moving meals', () => {
     });
   });
 
+  describe('the actions of a cell', () => {
+    const act = (w: VueWrapper, label: string) =>
+      slot(w, 0, 'dinner').get(`[aria-label^="${label}"]`);
+
+    it('changes the servings of the meal without opening the panel', async () => {
+      const next = cells();
+      next[1] = { recipe: chicken, servings: 3 };
+      put.mockResolvedValue(answer(next));
+      const w = await mountMenu();
+      expect(slot(w, 0, 'dinner').get('[data-testid="slot-servings"]').text()).toBe('2 parts');
+      await act(w, 'Plus de parts').trigger('click');
+      await flushPromises();
+      expect(put.mock.calls[0][1].body).toEqual({ recipeId: 1, servings: 3 });
+      expect(slot(w, 0, 'dinner').get('[data-testid="slot-servings"]').text()).toBe('3 parts');
+      expect(w.find('[role="dialog"]').exists()).toBe(false);
+    });
+
+    it('opens ReplaceMeal for the slot without the panel', async () => {
+      const w = await mountMenu();
+      await act(w, 'Remplacer').trigger('click');
+      await flushPromises();
+      expect(w.find('[data-testid="candidate"]').exists()).toBe(true);
+      expect(w.get('[role="dialog"]').attributes('aria-label')).toBe('Remplacer');
+    });
+
+    it('empties the slot without the panel', async () => {
+      const next = cells();
+      next[1] = null;
+      put.mockResolvedValue(answer(next));
+      const w = await mountMenu();
+      await act(w, 'Vider').trigger('click');
+      await flushPromises();
+      expect(put.mock.calls[0][1].body).toEqual({ recipeId: null });
+      expect(slotText(w, 0, 'dinner')).toContain('Créneau vide');
+    });
+  });
+
   describe('the slot panel', () => {
     it('offers servings, replace, swap, empty and the recipe for a meal', async () => {
       const w = await mountMenu();
@@ -337,7 +376,7 @@ describe('MenuWeek: moving meals', () => {
       const w = await mountMenu();
       await slot(w, 3, 'dinner').get('[data-action="open-slot"]').trigger('click');
       expect(button(w, 'Choisir')).toBeTruthy();
-      expect(w.text()).not.toContain('Vider');
+      expect(w.get('[role="dialog"]').text()).not.toContain('Vider');
     });
   });
 
