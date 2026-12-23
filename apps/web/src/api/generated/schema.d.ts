@@ -196,6 +196,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/menu-weeks/{weekStart}/slots/{day}/{meal}/meal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["MenuController_setMeal"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/menu-weeks/{weekStart}/swap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MenuController_swap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/menu-weeks/{weekStart}/proposal": {
         parameters: {
             query?: never;
@@ -336,6 +368,10 @@ export interface components {
             freezable: boolean;
             servings: number;
             hasPhoto: boolean;
+            /** @enum {string|null} */
+            protein: "beef" | "pork" | "chicken" | "other-poultry" | "lamb" | "fish" | "seafood" | "eggs" | "vegetarian" | null;
+            /** @enum {string|null} */
+            starch: "rice" | "pasta" | "potatoes" | "semolina-wheat" | "legumes" | "bread-dough" | "none" | null;
         };
         RecipeLineInputDto: {
             ingredientId: number;
@@ -385,11 +421,11 @@ export interface components {
             freezable: boolean;
             servings: number;
             hasPhoto: boolean;
-            instructions: string;
             /** @enum {string|null} */
             protein: "beef" | "pork" | "chicken" | "other-poultry" | "lamb" | "fish" | "seafood" | "eggs" | "vegetarian" | null;
             /** @enum {string|null} */
             starch: "rice" | "pasta" | "potatoes" | "semolina-wheat" | "legumes" | "bread-dough" | "none" | null;
+            instructions: string;
             /** @example private */
             visibility: string;
             lines: components["schemas"]["RecipeLineDto"][];
@@ -449,6 +485,21 @@ export interface components {
         };
         SetActiveDto: {
             active: boolean;
+        };
+        SetMealDto: {
+            /** @description The dish, or null to empty the slot. */
+            recipeId: number | null;
+            /** @description Defaults to a plat’s servings. */
+            servings?: number;
+        };
+        SlotRefDto: {
+            day: number;
+            /** @enum {string} */
+            meal: "lunch" | "dinner";
+        };
+        SwapDto: {
+            from: components["schemas"]["SlotRefDto"];
+            to: components["schemas"]["SlotRefDto"];
         };
         AddExtraDto: {
             recipeId: number;
@@ -961,6 +1012,74 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MenuWeekDto"];
                 };
+            };
+        };
+    };
+    MenuController_setMeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                weekStart: string;
+                day: number;
+                meal: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetMealDto"];
+            };
+        };
+        responses: {
+            /** @description Puts a dish in a slot, changes its servings, or empties it. Rules never refuse it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuWeekDto"];
+                };
+            };
+            /** @description The slot is off, or the recipe is not a dish. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MenuController_swap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                weekStart: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwapDto"];
+            };
+        };
+        responses: {
+            /** @description Swaps the meals of two active slots; onto an empty one, the meal moves. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuWeekDto"];
+                };
+            };
+            /** @description One of the slots is off. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

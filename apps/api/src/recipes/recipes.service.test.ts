@@ -85,6 +85,13 @@ describe('RecipesService', () => {
     });
   });
 
+  it('lists the protein and starch of each recipe, for the menu rules', async () => {
+    const { service } = setup();
+    await service.create(1, draft);
+    const [summary] = await service.list(1, {});
+    expect(summary).toMatchObject({ protein: 'chicken', starch: draft.starch });
+  });
+
   it('keeps no protein nor starch for a recipe that is not a dish', async () => {
     const { service } = setup();
     const created = await service.create(1, { ...draft, type: 'pastry' });

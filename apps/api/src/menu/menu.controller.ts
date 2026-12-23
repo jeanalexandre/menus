@@ -12,7 +12,15 @@ import {
 import { ApiBadRequestResponse, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { DAYS_PER_WEEK, MEALS, type Meal } from '@menus/shared';
 import { CurrentSession, type Session } from '../auth/session.js';
-import { AddExtraDto, MenuUsesDto, MenuWeekDto, PreferencesDto, SetActiveDto } from './menu.dto.js';
+import {
+  AddExtraDto,
+  MenuUsesDto,
+  MenuWeekDto,
+  PreferencesDto,
+  SetActiveDto,
+  SetMealDto,
+  SwapDto,
+} from './menu.dto.js';
 import { MenuService } from './menu.service.js';
 
 @ApiTags('menu')
@@ -39,10 +47,47 @@ export class MenuController {
     @Param('meal') meal: string,
     @Body() body: SetActiveDto,
   ): Promise<MenuWeekDto> {
-    if (day < 0 || day >= DAYS_PER_WEEK) throw new BadRequestException('Jour inconnu.');
-    if (!(MEALS as readonly string[]).includes(meal))
-      throw new BadRequestException('Repas inconnu.');
+    this.checkSlot(day, meal);
     return this.menu.setActive(session.householdId, weekStart, day, meal as Meal, body.active);
+  }
+
+  @Put('menu-weeks/:weekStart/slots/:day/:meal/meal')
+  @ApiOkResponse({
+    type: MenuWeekDto,
+    description:
+      'Puts a dish in a slot, changes its servings, or empties it. Rules never refuse it.',
+  })
+  @ApiBadRequestResponse({ description: 'The slot is off, or the recipe is not a dish.' })
+  setMeal(
+    @CurrentSession() session: Session,
+    @Param('weekStart') weekStart: string,
+    @Param('day', ParseIntPipe) day: number,
+    @Param('meal') meal: string,
+    @Body() body: SetMealDto,
+  ): Promise<MenuWeekDto> {
+    this.checkSlot(day, meal);
+    return this.menu.setMeal(
+      session.householdId,
+      weekStart,
+      day,
+      meal as Meal,
+      body.recipeId ?? null,
+      body.servings,
+    );
+  }
+
+  @Post('menu-weeks/:weekStart/swap')
+  @ApiOkResponse({
+    type: MenuWeekDto,
+    description: 'Swaps the meals of two active slots; onto an empty one, the meal moves.',
+  })
+  @ApiBadRequestResponse({ description: 'One of the slots is off.' })
+  swap(
+    @CurrentSession() session: Session,
+    @Param('weekStart') weekStart: string,
+    @Body() body: SwapDto,
+  ): Promise<MenuWeekDto> {
+    return this.menu.swap(session.householdId, weekStart, body.from, body.to);
   }
 
   @Post('menu-weeks/:weekStart/proposal')
@@ -93,5 +138,11 @@ export class MenuController {
     @Param('id', ParseIntPipe) id: number,
   ): Promise<MenuUsesDto> {
     return this.menu.menuUses(session.householdId, id, new Date().toISOString().slice(0, 10));
+  }
+
+  private checkSlot(day: number, meal: string): void {
+    if (day < 0 || day >= DAYS_PER_WEEK) throw new BadRequestException('Jour inconnu.');
+    if (!(MEALS as readonly string[]).includes(meal))
+      throw new BadRequestException('Repas inconnu.');
   }
 }

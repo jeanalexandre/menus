@@ -264,3 +264,123 @@ describe('MenuService.menuUses', () => {
     await expect(service.menuUses(1, 99, '2026-12-30')).rejects.toBeInstanceOf(NotFoundException);
   });
 });
+
+describe('MenuService.setMeal', () => {
+  it('puts a dish in one slot and leaves the other meal of the plat alone', async () => {
+    const { service } = setup();
+    await service.propose(1, WEEK);
+    const before = await service.getWeek(1, WEEK);
+    const target = before.slots.find((s) => s.part === 2)!;
+    const mate = before.slots.find((s) => s.recipe?.id === target.recipe!.id && s.part === 1)!;
+    const replacement = [1, 2, 3, 4, 5, 6, 7].find(
+      (id) => !before.slots.some((s) => s.recipe?.id === id),
+    );
+    const week = await service.setMeal(1, WEEK, target.day, target.meal, replacement ?? 7, 3);
+    const after = week.slots.find((s) => s.day === target.day && s.meal === target.meal)!;
+    expect(after.recipe?.id).toBe(replacement ?? 7);
+    expect(after.servings).toBe(3);
+    expect(week.slots.find((s) => s.day === mate.day && s.meal === mate.meal)).toEqual(
+      expect.objectContaining({ recipe: mate.recipe, servings: mate.servings }),
+    );
+  });
+
+  it('keeps the parts in line with the pairs after a change', async () => {
+    const { service } = setup();
+    await service.setMeal(1, WEEK, 0, 'lunch', 1);
+    let week = await service.setMeal(1, WEEK, 1, 'lunch', 1);
+    expect(week.slots.filter((s) => s.part !== null).map((s) => s.part)).toEqual([1, 2]);
+    week = await service.setMeal(1, WEEK, 1, 'lunch', 2);
+    expect(week.slots.every((s) => s.part === null)).toBe(true);
+  });
+
+  it('empties a slot with a null recipe', async () => {
+    const { service } = setup();
+    await service.setMeal(1, WEEK, 0, 'lunch', 1);
+    const week = await service.setMeal(1, WEEK, 0, 'lunch', null);
+    expect(week.slots[0]).toEqual(
+      expect.objectContaining({ active: true, recipe: null, servings: null, part: null }),
+    );
+  });
+
+  it('changes the servings only, with at least 1', async () => {
+    const { service } = setup();
+    await service.setMeal(1, WEEK, 0, 'lunch', 1, 2);
+    const week = await service.setMeal(1, WEEK, 0, 'lunch', 1, 5);
+    expect(week.slots[0].servings).toBe(5);
+    await expect(service.setMeal(1, WEEK, 0, 'lunch', 1, 0)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
+
+  it('accepts a dish that breaks the rules: a rule never refuses a change', async () => {
+    const { service } = setup();
+    await service.setMeal(1, WEEK, 0, 'lunch', 1);
+    await service.setMeal(1, WEEK, 2, 'lunch', 1);
+    const week = await service.setMeal(1, WEEK, 4, 'lunch', 1);
+    expect(week.slots.filter((s) => s.recipe?.id === 1)).toHaveLength(3);
+  });
+
+  it('refuses an inactive slot, a recipe that is not a dish, another household’s recipe', async () => {
+    const { service } = setup();
+    await service.setActive(1, WEEK, 3, 'dinner', false);
+    await expect(service.setMeal(1, WEEK, 3, 'dinner', 1)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    await expect(service.setMeal(1, WEEK, 0, 'lunch', 20)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    await expect(service.setMeal(1, WEEK, 0, 'lunch', 99)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
+});
+
+describe('MenuService.swap', () => {
+  const at = (week: Awaited<ReturnType<MenuService['getWeek']>>, day: number, meal: string) =>
+    week.slots.find((s) => s.day === day && s.meal === meal)!;
+
+  it('swaps two meals with their servings and nothing else', async () => {
+    const { service } = setup();
+    await service.setMeal(1, WEEK, 0, 'lunch', 1, 2);
+    await service.setMeal(1, WEEK, 1, 'dinner', 2, 4);
+    await service.setMeal(1, WEEK, 2, 'lunch', 3, 2);
+    const week = await service.swap(1, WEEK, { day: 0, meal: 'lunch' }, { day: 1, meal: 'dinner' });
+    expect(at(week, 0, 'lunch')).toEqual(
+      expect.objectContaining({ recipe: expect.objectContaining({ id: 2 }), servings: 4 }),
+    );
+    expect(at(week, 1, 'dinner')).toEqual(
+      expect.objectContaining({ recipe: expect.objectContaining({ id: 1 }), servings: 2 }),
+    );
+    expect(at(week, 2, 'lunch').recipe?.id).toBe(3);
+  });
+
+  it('moves a meal onto an empty active slot', async () => {
+    const { service } = setup();
+    await service.setMeal(1, WEEK, 0, 'lunch', 1, 3);
+    const week = await service.swap(1, WEEK, { day: 0, meal: 'lunch' }, { day: 4, meal: 'dinner' });
+    expect(at(week, 0, 'lunch').recipe).toBeNull();
+    expect(at(week, 4, 'dinner')).toEqual(
+      expect.objectContaining({ recipe: expect.objectContaining({ id: 1 }), servings: 3 }),
+    );
+  });
+
+  it('recomputes the parts', async () => {
+    const { service } = setup();
+    await service.setMeal(1, WEEK, 0, 'lunch', 1);
+    await service.setMeal(1, WEEK, 1, 'lunch', 1);
+    await service.setMeal(1, WEEK, 5, 'lunch', 2);
+    const week = await service.swap(1, WEEK, { day: 1, meal: 'lunch' }, { day: 5, meal: 'lunch' });
+    expect(at(week, 1, 'lunch').part).toBeNull();
+    expect(at(week, 0, 'lunch').part).toBe(1);
+    expect(at(week, 5, 'lunch').part).toBe(2);
+  });
+
+  it('refuses an inactive slot', async () => {
+    const { service } = setup();
+    await service.setMeal(1, WEEK, 0, 'lunch', 1);
+    await service.setActive(1, WEEK, 3, 'dinner', false);
+    await expect(
+      service.swap(1, WEEK, { day: 0, meal: 'lunch' }, { day: 3, meal: 'dinner' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+});

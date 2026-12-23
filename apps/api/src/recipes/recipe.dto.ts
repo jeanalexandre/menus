@@ -118,17 +118,17 @@ export class RecipeSummaryDto {
 
   @ApiProperty()
   hasPhoto: boolean;
-}
-
-export class RecipeDto extends RecipeSummaryDto {
-  @ApiProperty()
-  instructions: string;
 
   @ApiProperty({ enum: PROTEINS, nullable: true })
   protein: Protein | null;
 
   @ApiProperty({ enum: STARCHES, nullable: true })
   starch: Starch | null;
+}
+
+export class RecipeDto extends RecipeSummaryDto {
+  @ApiProperty()
+  instructions: string;
 
   @ApiProperty({ example: 'private' })
   visibility: string;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { GripVertical } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { photoUrl } from '../api/photo';
 import type { components } from '../api/generated/schema';
@@ -8,8 +9,19 @@ import { dayName } from './describe';
 
 type Slot = components['schemas']['MenuSlotDto'];
 
-const props = defineProps<{ cell: Slot; proposed: boolean }>();
-const emit = defineEmits<{ toggle: [active: boolean] }>();
+const props = defineProps<{
+  cell: Slot;
+  proposed: boolean;
+  /** This slot is the one being dragged. */
+  dragging?: boolean;
+  /** What a drop here would do while another slot is dragged. */
+  drop?: 'ok' | 'blocked' | null;
+}>();
+const emit = defineEmits<{
+  toggle: [active: boolean];
+  open: [];
+  grab: [event: PointerEvent];
+}>();
 
 const meal = computed(() => (props.cell.meal === 'lunch' ? 'Midi' : 'Soir'));
 const criteria = computed(() => {
@@ -32,22 +44,35 @@ const criteria = computed(() => {
     data-testid="slot"
     :data-day="cell.day"
     :data-meal="cell.meal"
+    :data-dragging="dragging ? '' : undefined"
+    :data-drop="drop ?? undefined"
     :class="[
       'flex min-h-[52px] items-center gap-gap rounded-base border p-gap-s',
       cell.recipe ? 'border-border bg-surface-raised' : 'border-dashed border-border-strong',
+      dragging ? 'opacity-60' : '',
+      drop === 'ok' ? 'border-2 border-brand-text' : '',
+      drop === 'blocked' ? 'cursor-not-allowed opacity-60' : '',
     ]"
   >
     <span class="w-9 flex-none text-[11px] font-semibold uppercase text-muted">{{ meal }}</span>
 
     <template v-if="cell.recipe">
-      <Thumb
-        :src="cell.recipe.hasPhoto ? photoUrl('recipes', cell.recipe.id) : null"
-        :icon="TYPE_ICONS.dish"
-      />
-      <span class="flex min-w-0 flex-1 flex-col">
-        <span class="font-semibold">{{ cell.recipe.name }}</span>
-        <span class="text-[11px] text-muted">{{ criteria }}</span>
-      </span>
+      <button
+        type="button"
+        data-action="open-slot"
+        :aria-label="`${dayName(cell.day)} ${meal.toLowerCase()} : ${cell.recipe.name}. Ouvrir`"
+        class="flex min-h-target min-w-0 flex-1 items-center gap-gap text-left"
+        @click="emit('open')"
+      >
+        <Thumb
+          :src="cell.recipe.hasPhoto ? photoUrl('recipes', cell.recipe.id) : null"
+          :icon="TYPE_ICONS.dish"
+        />
+        <span class="flex min-w-0 flex-1 flex-col">
+          <span data-testid="meal-name" class="font-semibold">{{ cell.recipe.name }}</span>
+          <span class="text-[11px] text-muted">{{ criteria }}</span>
+        </span>
+      </button>
       <span
         v-if="cell.part"
         data-testid="pair"
@@ -55,6 +80,15 @@ const criteria = computed(() => {
       >
         {{ cell.part }}/2
       </span>
+      <button
+        type="button"
+        data-testid="handle"
+        :aria-label="`Déplacer ${cell.recipe.name}`"
+        class="flex size-target flex-none cursor-grab touch-none select-none items-center justify-center rounded-base text-muted"
+        @pointerdown="emit('grab', $event)"
+      >
+        <GripVertical :size="16" aria-hidden="true" />
+      </button>
     </template>
 
     <button
@@ -85,8 +119,17 @@ const criteria = computed(() => {
       </span>
     </button>
 
-    <span v-else class="flex-1 text-muted">
-      {{ cell.active ? 'Créneau vide' : 'Pas de repas à la maison' }}
-    </span>
+    <button
+      v-else-if="cell.active"
+      type="button"
+      data-action="open-slot"
+      :aria-label="`${dayName(cell.day)} ${meal.toLowerCase()} : créneau vide. Ouvrir`"
+      class="flex min-h-target flex-1 items-center text-left text-muted"
+      @click="emit('open')"
+    >
+      Créneau vide
+    </button>
+
+    <span v-else class="flex-1 text-muted">Pas de repas à la maison</span>
   </div>
 </template>

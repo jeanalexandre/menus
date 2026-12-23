@@ -1,14 +1,30 @@
 <script setup lang="ts">
-import { MAX_MIN_PER_WEEK, addWeeks, evaluateMenu, weekStartOf } from '@menus/shared';
+import {
+  MAX_MIN_PER_WEEK,
+  PLAT_SERVINGS,
+  addWeeks,
+  assignParts,
+  evaluateMenu,
+  rankCandidates,
+  slotIndex,
+  weekStartOf,
+  type Meal,
+} from '@menus/shared';
 import { ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import { api } from '../api/client';
 import type { components } from '../api/generated/schema';
-import { dayHeading, describeViolation, weekLabel } from '../menu/describe';
+import { dayHeading, dayName, describeViolation, weekLabel } from '../menu/describe';
+import BookPicker from '../menu/BookPicker.vue';
 import ExtraPicker from '../menu/ExtraPicker.vue';
+import ReplaceMeal from '../menu/ReplaceMeal.vue';
 import SlotCell from '../menu/SlotCell.vue';
+import SlotPanel from '../menu/SlotPanel.vue';
+import { useSlotDrag, type SlotRef } from '../menu/useSlotDrag';
 
 type Week = components['schemas']['MenuWeekDto'];
+type Slot = components['schemas']['MenuSlotDto'];
+type Summary = components['schemas']['RecipeSummaryDto'];
 
 function today(): string {
   const now = new Date();
@@ -23,6 +39,11 @@ const actionError = ref('');
 const busy = ref(false);
 const confirming = ref(false);
 const picking = ref(false);
+/** Re-runs the retouche that failed to save. */
+const retry = ref<(() => void) | null>(null);
+/** The slot whose panel is open, and which screen is open for it. */
+const selected = ref<SlotRef | null>(null);
+const screen = ref<'panel' | 'replace' | 'book' | null>(null);
 
 // A slow answer for a week left behind must not replace the week on screen.
 let loading = 0;
@@ -45,8 +66,10 @@ onMounted(load);
 function go(weeks: number) {
   weekStart.value = addWeeks(weekStart.value, weeks);
   actionError.value = '';
+  retry.value = null;
   confirming.value = false;
   picking.value = false;
+  closeSlot();
   load();
 }
 
@@ -127,6 +150,163 @@ function removeExtra(id: number) {
   );
 }
 
+/** Applies a retouche at once, saves it, and goes back to the saved state if that fails. */
+async function retouch(
+  local: (slots: Slot[]) => void,
+  request: () => Promise<{ data?: Week }>,
+  failure = 'La retouche n’a pas été enregistrée. Réessayez.',
+) {
+  const saved = week.value;
+  if (!saved || busy.value) return;
+  retry.value = null;
+  const slots = saved.slots.map((slot) => ({ ...slot }));
+  local(slots);
+  const parts = assignParts(slots.map((slot) => slot.recipe?.id ?? null));
+  slots.forEach((slot, i) => (slot.part = parts[i]));
+  week.value = { ...saved, slots };
+  if (!(await act(request, failure))) {
+    week.value = saved;
+    retry.value = () => retouch(local, request, failure);
+  }
+}
+
+const slotAt = (ref: SlotRef) =>
+  week.value?.slots.find((s) => s.day === ref.day && s.meal === ref.meal);
+const slotsOf = (slots: Slot[], ref: SlotRef) => slots[slotIndex(ref.day, ref.meal)];
+const slotLabel = (slot: SlotRef) =>
+  `${dayName(slot.day)} ${slot.meal === 'lunch' ? 'midi' : 'soir'}`;
+
+function swap(from: SlotRef, to: SlotRef) {
+  closeSlot();
+  return retouch(
+    (slots) => {
+      const a = slotsOf(slots, from);
+      const b = slotsOf(slots, to);
+      [a.recipe, b.recipe] = [b.recipe, a.recipe];
+      [a.servings, b.servings] = [b.servings, a.servings];
+    },
+    () =>
+      api.POST('/api/menu-weeks/{weekStart}/swap', {
+        params: { path: path() },
+        body: { from: { day: from.day, meal: from.meal }, to: { day: to.day, meal: to.meal } },
+      }),
+  );
+}
+
+/** Puts a dish (or nothing) in one slot, with its servings. */
+function setMeal(slot: SlotRef, recipe: Summary | null, servings: number | null) {
+  const body = recipe
+    ? { recipeId: recipe.id, servings: servings ?? PLAT_SERVINGS }
+    : { recipeId: null };
+  return retouch(
+    (slots) => {
+      const target = slotsOf(slots, slot);
+      target.recipe = recipe
+        ? {
+            id: recipe.id,
+            name: recipe.name,
+            protein: recipe.protein,
+            starch: recipe.starch,
+            quick: recipe.quick,
+            freezable: recipe.freezable,
+            hasPhoto: recipe.hasPhoto,
+          }
+        : null;
+      target.servings = recipe ? body.servings! : null;
+    },
+    () =>
+      api.PUT('/api/menu-weeks/{weekStart}/slots/{day}/{meal}/meal', {
+        params: { path: { ...path(), day: slot.day, meal: slot.meal as Meal } },
+        body,
+      }),
+  );
+}
+
+function closeSlot() {
+  selected.value = null;
+  screen.value = null;
+}
+
+function openSlot(slot: SlotRef) {
+  selected.value = { day: slot.day, meal: slot.meal };
+  screen.value = 'panel';
+}
+
+function changeServings(servings: number) {
+  const cell = selected.value && slotAt(selected.value);
+  if (!cell?.recipe || servings < 1) return;
+  const recipe = book.value.find((r) => r.id === cell.recipe!.id);
+  // The book holds the dish; if it is not loaded yet, the slot's own copy carries what is needed.
+  return setMeal(
+    cell,
+    recipe ?? { ...cell.recipe, type: 'dish', servings: PLAT_SERVINGS },
+    servings,
+  );
+}
+
+function empty() {
+  const slot = selected.value;
+  closeSlot();
+  if (slot) return setMeal(slot, null, null);
+}
+
+function place(recipeId: number) {
+  const slot = selected.value;
+  const recipe = book.value.find((r) => r.id === recipeId);
+  const servings = slot ? (slotAt(slot)?.servings ?? null) : null;
+  closeSlot();
+  if (slot && recipe) return setMeal(slot, recipe, servings);
+}
+
+/** The dishes of the book, loaded the first time a replacement is asked. */
+const book = ref<Summary[]>([]);
+const bookState = ref<'idle' | 'loading' | 'failed' | 'ready'>('idle');
+async function loadBook() {
+  if (bookState.value === 'ready' || bookState.value === 'loading') return;
+  bookState.value = 'loading';
+  try {
+    const { data } = await api.GET('/api/recipes', { params: { query: {} } });
+    if (!data) throw new Error('failed');
+    book.value = data.filter((r) => r.type === 'dish');
+    bookState.value = 'ready';
+  } catch {
+    bookState.value = 'failed';
+  }
+}
+
+async function openScreen(next: 'replace' | 'book') {
+  screen.value = next;
+  await loadBook();
+}
+
+const ranked = computed(() => {
+  const slot = selected.value;
+  if (!slot || !week.value) return [];
+  const current = slotAt(slot)?.recipe?.id;
+  return rankCandidates(
+    activeMeals.value,
+    week.value.preferences,
+    slotIndex(slot.day, slot.meal),
+    book.value.filter((r) => r.id !== current),
+  );
+});
+
+const drag = useSlotDrag({
+  canStart: () => !busy.value,
+  accepts: (target) => slotAt(target)?.active ?? false,
+  onDrop: swap,
+});
+const dropOn = (slot: Slot): 'ok' | 'blocked' | null => {
+  const over = drag.overState.value;
+  return over && over.slot.day === slot.day && over.slot.meal === slot.meal
+    ? over.ok
+      ? 'ok'
+      : 'blocked'
+    : null;
+};
+const isDragged = (slot: Slot) =>
+  drag.dragging.value && drag.from.value?.day === slot.day && drag.from.value.meal === slot.meal;
+
 const days = computed(() =>
   Array.from({ length: 7 }, (_, day) => ({
     day,
@@ -137,15 +317,13 @@ const days = computed(() =>
 
 const activeSlots = computed(() => (week.value?.slots ?? []).filter((s) => s.active));
 const proposed = computed(() => activeSlots.value.some((s) => s.recipe));
+const activeMeals = computed(() =>
+  (week.value?.slots ?? []).flatMap((slot, index) =>
+    slot.active ? [{ index, recipe: slot.recipe }] : [],
+  ),
+);
 const report = computed(() =>
-  week.value
-    ? evaluateMenu(
-        (week.value.slots ?? []).flatMap((slot, index) =>
-          slot.active ? [{ index, recipe: slot.recipe }] : [],
-        ),
-        week.value.preferences,
-      )
-    : null,
+  week.value ? evaluateMenu(activeMeals.value, week.value.preferences) : null,
 );
 const noDish = computed(() => week.value?.dishCount === 0);
 
@@ -290,12 +468,91 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
             :key="slot.meal"
             :cell="slot"
             :proposed="proposed"
+            :dragging="isDragged(slot)"
+            :drop="dropOn(slot)"
             @toggle="setActive(slot.day, slot.meal, $event)"
+            @open="openSlot(slot)"
+            @grab="drag.grab({ day: slot.day, meal: slot.meal }, $event)"
           />
         </section>
       </div>
 
-      <p v-if="actionError" role="alert" class="text-danger">{{ actionError }}</p>
+      <div v-if="actionError" role="alert" class="flex flex-col items-start gap-gap text-danger">
+        <p>{{ actionError }}</p>
+        <button
+          v-if="retry"
+          type="button"
+          data-action="retry"
+          class="min-h-target rounded-base border border-border-strong px-pad font-semibold text-ink"
+          @click="retry()"
+        >
+          Réessayer
+        </button>
+      </div>
+
+      <SlotPanel
+        v-if="selected && screen === 'panel' && slotAt(selected)"
+        :cell="slotAt(selected)!"
+        :others="
+          week.slots.filter(
+            (s) => s.active && !(s.day === selected!.day && s.meal === selected!.meal),
+          )
+        "
+        :busy="busy"
+        @close="closeSlot"
+        @servings="changeServings"
+        @replace="openScreen('replace')"
+        @choose="openScreen('book')"
+        @empty="empty"
+        @swap="swap(selected!, $event)"
+      />
+      <template v-if="selected && (screen === 'replace' || screen === 'book')">
+        <div
+          v-if="bookState !== 'ready'"
+          role="dialog"
+          aria-label="Chargement du livre"
+          class="fixed inset-0 z-20 flex flex-col items-start gap-gap bg-surface p-pad"
+        >
+          <p v-if="bookState === 'failed'" role="alert" class="text-danger">
+            Le livre n’a pas pu être chargé.
+          </p>
+          <p v-else class="text-muted">Chargement du livre…</p>
+          <button
+            v-if="bookState === 'failed'"
+            type="button"
+            class="min-h-target rounded-base border border-border-strong px-pad font-semibold"
+            @click="loadBook"
+          >
+            Réessayer
+          </button>
+          <button
+            type="button"
+            class="min-h-target rounded-base border border-border-strong px-pad font-semibold"
+            @click="closeSlot"
+          >
+            Revenir au menu
+          </button>
+        </div>
+        <ReplaceMeal
+          v-else-if="screen === 'replace'"
+          :slot-label="slotLabel(selected)"
+          :current="slotAt(selected)?.recipe?.name ?? null"
+          :candidates="ranked"
+          :busy="busy"
+          @keep="place"
+          @book="screen = 'book'"
+          @close="closeSlot"
+        />
+        <BookPicker
+          v-else
+          :slot-label="slotLabel(selected)"
+          :current="slotAt(selected)?.recipe?.name ?? null"
+          :candidates="ranked"
+          :busy="busy"
+          @pick="place"
+          @close="closeSlot"
+        />
+      </template>
 
       <div
         v-if="confirming"

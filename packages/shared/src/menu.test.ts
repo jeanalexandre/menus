@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   addWeeks,
+  assignParts,
   evaluateMenu,
   isWeekStart,
   proposeMenu,
+  rankCandidates,
   slotIndex,
   weekStartOf,
   type MenuDish,
@@ -238,5 +240,53 @@ describe('proposeMenu', () => {
       if (previous) expect(assignedTo(result)).not.toEqual(previous);
       previous = assignedTo(result);
     }
+  });
+});
+
+describe('assignParts', () => {
+  it('pairs the meals of a recipe in slot order and leaves a lone meal unmarked', () => {
+    expect(assignParts([1, 2, 1, null, 2, 1, 1])).toEqual([1, 1, 2, null, 2, 1, 2]);
+  });
+  it('marks a third meal of a recipe as the first of a new pair', () => {
+    expect(assignParts([1, 1, 1])).toEqual([1, 2, null]);
+  });
+});
+
+describe('rankCandidates', () => {
+  const current = meals([
+    dish(1, 'chicken', 'rice', 'q'),
+    dish(2, 'fish', 'pasta', 'qf'),
+    dish(2, 'fish', 'pasta', 'qf'),
+    ...Array.from({ length: 11 }, () => null),
+  ]);
+  const prefsNone = { minQuick: 0, minFreezable: 0 };
+
+  it('puts the candidates that add no violation first, then names what the others break', () => {
+    const second = dish(3, 'fish', 'none');
+    const third = dish(4, 'beef', 'none');
+    const ranked = rankCandidates(current, prefsNone, 0, [second, third]);
+    expect(ranked.map((r) => r.recipe.id)).toEqual([4, 3]);
+    expect(ranked[0].violations).toEqual([]);
+    expect(ranked[1].violations).toEqual([{ rule: 'protein', value: 'fish', days: [0, 0] }]);
+  });
+
+  it('does not blame a candidate for a violation the menu already had', () => {
+    const ranked = rankCandidates(current, prefs, 0, [dish(4, 'beef', 'none', 'q')]);
+    // freezable: 1 of 2 before and after, already unmet
+    expect(ranked[0].violations).toEqual([]);
+  });
+
+  it('judges a candidate for an empty slot too', () => {
+    const ranked = rankCandidates(current, prefsNone, 5, [dish(3, 'fish', 'none')]);
+    expect(ranked[0].violations.map((v) => v.rule)).toEqual(['protein']);
+  });
+
+  it('keeps the order of the book inside each group', () => {
+    const ranked = rankCandidates(current, prefsNone, 0, [
+      dish(7, 'beef', 'none'),
+      dish(5, 'fish', 'none'),
+      dish(6, 'pork', 'none'),
+    ]);
+    expect(ranked.map((r) => r.recipe.id)).toEqual([7, 6, 5]);
   });
 });
