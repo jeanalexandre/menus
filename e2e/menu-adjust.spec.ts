@@ -68,9 +68,14 @@ async function swapByDragging(
     [0, 'lunch'],
     [1, 'lunch'],
   ]);
+  // The swap shows at once and is saved after: wait for the save, or the reload aborts it.
+  const saved = page.waitForResponse(
+    (response) => response.url().endsWith('/swap') && response.request().method() === 'POST',
+  );
   await drag(page, slot(page, 0, 'lunch').getByTestId('handle'), slot(page, 1, 'lunch'));
   await expect(mealName(slot(page, 0, 'lunch'))).toHaveText(second);
   await expect(mealName(slot(page, 1, 'lunch'))).toHaveText(first);
+  expect((await saved).ok()).toBe(true);
   // Saved: the swap is still there after a reload
   await page.reload();
   await expect(mealName(slot(page, 0, 'lunch'))).toHaveText(second);
