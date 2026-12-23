@@ -47,7 +47,7 @@ const criteria = computed(() => {
     :data-dragging="dragging ? '' : undefined"
     :data-drop="drop ?? undefined"
     :class="[
-      'flex min-h-[52px] items-center gap-gap rounded-base border p-gap-s',
+      'flex min-h-[52px] items-center gap-gap rounded-base border p-gap-s md:flex-col md:items-stretch',
       cell.recipe ? 'border-border bg-surface-raised' : 'border-dashed border-border-strong',
       dragging ? 'opacity-60' : '',
       drop === 'ok' ? 'border-2 border-brand-text' : '',
@@ -84,7 +84,7 @@ const criteria = computed(() => {
         type="button"
         data-testid="handle"
         :aria-label="`Déplacer ${cell.recipe.name}`"
-        class="flex size-target flex-none cursor-grab touch-none select-none items-center justify-center rounded-base text-muted"
+        class="flex size-target flex-none cursor-grab touch-none select-none items-center justify-center rounded-base text-muted md:self-end"
         @pointerdown="emit('grab', $event)"
       >
         <GripVertical :size="16" aria-hidden="true" />
