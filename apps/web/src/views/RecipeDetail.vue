@@ -29,6 +29,8 @@ const failed = ref(false);
 const servings = ref(1);
 const confirming = ref(false);
 const deleteFailed = ref(false);
+// Meals and extras of the current and later weeks that use this recipe.
+const menuUses = ref(0);
 
 async function load() {
   failed.value = false;
@@ -53,6 +55,17 @@ const lines = computed(() =>
     };
   }),
 );
+
+async function askDelete() {
+  confirming.value = true;
+  menuUses.value = 0;
+  try {
+    const { data } = await api.GET('/api/recipes/{id}/menu-uses', { params: { path: { id } } });
+    menuUses.value = data?.count ?? 0;
+  } catch {
+    // The warning is a courtesy: deleting stays possible.
+  }
+}
 
 async function remove() {
   deleteFailed.value = false;
@@ -108,7 +121,7 @@ async function remove() {
             type="button"
             data-action="delete"
             class="flex min-h-target items-center gap-gap-s rounded-base border border-border-strong px-pad font-semibold"
-            @click="confirming = true"
+            @click="askDelete"
           >
             <Trash2 :size="16" aria-hidden="true" />
             Supprimer
@@ -124,6 +137,10 @@ async function remove() {
       >
         <p class="font-semibold">Supprimer cette recette ?</p>
         <p class="text-muted">La recette « {{ recipe.name }} » sera supprimée définitivement.</p>
+        <p v-if="menuUses > 0" data-testid="menu-warning" class="font-semibold text-warning">
+          Elle est prévue {{ menuUses }} fois au menu de la semaine en cours ou d’une semaine à
+          venir : ses créneaux seront vidés.
+        </p>
         <p v-if="deleteFailed" role="alert" class="text-danger">
           La suppression a échoué. Réessayez.
         </p>

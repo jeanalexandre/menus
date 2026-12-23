@@ -164,6 +164,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/menu-weeks/{weekStart}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MenuController_week"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/menu-weeks/{weekStart}/slots/{day}/{meal}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["MenuController_setActive"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/menu-weeks/{weekStart}/proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MenuController_propose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/menu-weeks/{weekStart}/extras": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MenuController_addExtra"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/menu-weeks/{weekStart}/extras/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["MenuController_removeExtra"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["MenuController_setPreferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recipes/{id}/menu-uses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MenuController_uses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -254,6 +366,64 @@ export interface components {
             name: string;
             /** @enum {string} */
             aisle: "produce" | "butcher" | "fishmonger" | "dairy" | "grocery" | "bakery" | "frozen" | "drinks" | "other";
+        };
+        PreferencesDto: {
+            minQuick: number;
+            minFreezable: number;
+        };
+        MenuRecipeDto: {
+            id: number;
+            name: string;
+            /** @enum {string|null} */
+            protein: "beef" | "pork" | "chicken" | "other-poultry" | "lamb" | "fish" | "seafood" | "eggs" | "vegetarian" | null;
+            /** @enum {string|null} */
+            starch: "rice" | "pasta" | "potatoes" | "semolina-wheat" | "legumes" | "bread-dough" | "none" | null;
+            quick: boolean;
+            freezable: boolean;
+            hasPhoto: boolean;
+        };
+        MenuSlotDto: {
+            /** @description 0 is Monday. */
+            day: number;
+            /** @enum {string} */
+            meal: "lunch" | "dinner";
+            active: boolean;
+            recipe: components["schemas"]["MenuRecipeDto"] | null;
+            /** @description Servings planned for this meal. */
+            servings: number | null;
+            /**
+             * @description Which meal of its plat this was proposed as; null for a single meal.
+             * @enum {number|null}
+             */
+            part: 1 | 2 | null;
+        };
+        MenuExtraDto: {
+            id: number;
+            servings: number;
+            recipe: components["schemas"]["RecipeSummaryDto"];
+        };
+        MenuWeekDto: {
+            /**
+             * @description Monday of the week.
+             * @example 2026-12-28
+             */
+            weekStart: string;
+            /** @description Recipes of type dish in the book. */
+            dishCount: number;
+            preferences: components["schemas"]["PreferencesDto"];
+            /** @description The 14 slots, Monday lunch first. */
+            slots: components["schemas"]["MenuSlotDto"][];
+            extras: components["schemas"]["MenuExtraDto"][];
+        };
+        SetActiveDto: {
+            active: boolean;
+        };
+        AddExtraDto: {
+            recipeId: number;
+        };
+        MenuUsesDto: {
+            /** @description Meals and extras of the current and later weeks that use the recipe. */
+            count: number;
         };
     };
     responses: never;
@@ -660,6 +830,175 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    MenuController_week: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                weekStart: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuWeekDto"];
+                };
+            };
+            /** @description The date is not a Monday. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MenuController_setActive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                weekStart: string;
+                day: number;
+                meal: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetActiveDto"];
+            };
+        };
+        responses: {
+            /** @description Turns a slot on or off. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuWeekDto"];
+                };
+            };
+        };
+    };
+    MenuController_propose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                weekStart: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fills every active slot, replacing the menu. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuWeekDto"];
+                };
+            };
+        };
+    };
+    MenuController_addExtra: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                weekStart: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddExtraDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuWeekDto"];
+                };
+            };
+        };
+    };
+    MenuController_removeExtra: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                weekStart: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuWeekDto"];
+                };
+            };
+        };
+    };
+    MenuController_setPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferencesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferencesDto"];
+                };
+            };
+        };
+    };
+    MenuController_uses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuUsesDto"];
+                };
             };
         };
     };

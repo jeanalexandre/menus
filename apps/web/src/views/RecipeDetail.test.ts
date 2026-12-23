@@ -128,3 +128,36 @@ describe('RecipeDetail', () => {
     expect(wrapper.find('a[href="/livre/5/modifier"]').exists()).toBe(true);
   });
 });
+
+describe('RecipeDetail: recipe planned in the menu', () => {
+  const uses = (count: number) =>
+    get.mockImplementation(async (path: string) =>
+      path === '/api/recipes/{id}/menu-uses' ? { data: { count } } : { data: recipe },
+    );
+
+  beforeEach(() => {
+    get.mockReset();
+    del.mockReset();
+  });
+
+  it('warns that the slots will be emptied before deleting', async () => {
+    uses(3);
+    const { wrapper } = await mountDetail();
+    await wrapper.get('button[data-action="delete"]').trigger('click');
+    await flushPromises();
+    expect(get).toHaveBeenCalledWith('/api/recipes/{id}/menu-uses', {
+      params: { path: { id: 5 } },
+    });
+    const dialog = wrapper.get('[role="alertdialog"]');
+    expect(dialog.text()).toContain('3 fois');
+    expect(dialog.text()).toContain('seront vidés');
+  });
+
+  it('says nothing about the menu when the recipe is not planned', async () => {
+    uses(0);
+    const { wrapper } = await mountDetail();
+    await wrapper.get('button[data-action="delete"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('[role="alertdialog"]').text()).not.toContain('menu');
+  });
+});
