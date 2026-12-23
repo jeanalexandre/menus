@@ -16,3 +16,14 @@ describe('Thumb', () => {
     expect(wrapper.find('[data-pictogram]').exists()).toBe(true);
   });
 });
+
+describe('Thumb when the photo cannot load', () => {
+  it('shows the pictogram instead', async () => {
+    const wrapper = mount(Thumb, {
+      props: { src: '/api/ingredients/1/photo?size=thumb', icon: Cake },
+    });
+    await wrapper.get('img').trigger('error');
+    expect(wrapper.find('img').exists()).toBe(false);
+    expect(wrapper.find('[data-pictogram]').exists()).toBe(true);
+  });
+});

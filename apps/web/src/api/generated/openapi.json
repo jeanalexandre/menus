@@ -761,6 +761,79 @@
           "menu"
         ]
       }
+    },
+    "/api/shopping-lists/{weekStart}": {
+      "get": {
+        "operationId": "ShoppingController_list",
+        "parameters": [
+          {
+            "name": "weekStart",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The date is not a Monday."
+          }
+        },
+        "tags": [
+          "shopping"
+        ]
+      }
+    },
+    "/api/shopping-lists/{weekStart}/checks": {
+      "put": {
+        "operationId": "ShoppingController_checks",
+        "parameters": [
+          {
+            "name": "weekStart",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChecksDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Records checks, the latest of each item winning, and returns the list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "shopping"
+        ]
+      }
     }
   },
   "info": {
@@ -1376,6 +1449,169 @@
         },
         "required": [
           "count"
+        ]
+      },
+      "AmountDto": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "kg",
+              "ml",
+              "cl",
+              "l",
+              "piece",
+              "tablespoon",
+              "teaspoon",
+              "pinch",
+              "slice",
+              "can",
+              "sachet"
+            ]
+          }
+        },
+        "required": [
+          "quantity",
+          "unit"
+        ]
+      },
+      "ShoppingItemDto": {
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "aisle": {
+            "type": "string",
+            "enum": [
+              "produce",
+              "butcher",
+              "fishmonger",
+              "dairy",
+              "grocery",
+              "bakery",
+              "frozen",
+              "drinks",
+              "other"
+            ]
+          },
+          "hasPhoto": {
+            "type": "boolean"
+          },
+          "amounts": {
+            "description": "One amount per family of units; several when the units cannot be added.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AmountDto"
+            }
+          },
+          "recipes": {
+            "description": "Recipes the ingredient comes from.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inStock": {
+            "type": "boolean",
+            "description": "\"J’ai déjà\": the item is in stock."
+          },
+          "stockAt": {
+            "type": "number",
+            "nullable": true,
+            "description": "Moment of the last stock check, ms."
+          },
+          "taken": {
+            "type": "boolean",
+            "description": "\"Au magasin\": the item is taken."
+          },
+          "takenAt": {
+            "type": "number",
+            "nullable": true,
+            "description": "Moment of the last taken check, ms."
+          }
+        },
+        "required": [
+          "ingredientId",
+          "name",
+          "aisle",
+          "hasPhoto",
+          "amounts",
+          "recipes",
+          "inStock",
+          "stockAt",
+          "taken",
+          "takenAt"
+        ]
+      },
+      "ShoppingListDto": {
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "example": "2026-12-28",
+            "description": "Monday of the week."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShoppingItemDto"
+            }
+          }
+        },
+        "required": [
+          "weekStart",
+          "items"
+        ]
+      },
+      "CheckDto": {
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "type": "number"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "stock",
+              "taken"
+            ]
+          },
+          "checked": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": "number",
+            "description": "Moment of the gesture on the device, in ms since 1970."
+          }
+        },
+        "required": [
+          "ingredientId",
+          "kind",
+          "checked",
+          "at"
+        ]
+      },
+      "ChecksDto": {
+        "type": "object",
+        "properties": {
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckDto"
+            }
+          }
+        },
+        "required": [
+          "checks"
         ]
       }
     }
