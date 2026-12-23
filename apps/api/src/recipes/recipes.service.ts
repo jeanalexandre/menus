@@ -80,14 +80,14 @@ export class RecipesService {
     row.visibility = 'private';
     row.hasPhoto = false;
     this.fill(row, draft);
-    return toDto(await this.recipes.save(row));
+    return this.reload(householdId, await this.recipes.save(row));
   }
 
   async update(householdId: number, id: number, draft: RecipeDraft): Promise<RecipeDto> {
     const row = await this.find(householdId, id);
     await this.check(draft);
     this.fill(row, draft);
-    return toDto(await this.recipes.save(row));
+    return this.reload(householdId, await this.recipes.save(row));
   }
 
   async remove(householdId: number, id: number): Promise<void> {
@@ -100,6 +100,11 @@ export class RecipesService {
     await this.find(householdId, id);
     await this.photos.save('recipes', id, image);
     await this.recipes.update(id, { hasPhoto: true });
+  }
+
+  /** A save leaves the lines with their `ingredientId` only: read the recipe back with its relations. */
+  private async reload(householdId: number, saved: Recipe): Promise<RecipeDto> {
+    return toDto(await this.find(householdId, saved.id));
   }
 
   private async find(householdId: number, id: number): Promise<Recipe> {

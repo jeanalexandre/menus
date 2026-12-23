@@ -1,4 +1,11 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 
 /** Error body as defined by RFC 9457. */
@@ -51,10 +58,19 @@ export function toProblem(exception: unknown, instance: string): ProblemDetails 
 
 @Catch()
 export class ProblemDetailsFilter implements ExceptionFilter {
+  constructor(
+    private readonly logger: Pick<Logger, 'error'> = new Logger(ProblemDetailsFilter.name),
+  ) {}
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const http = host.switchToHttp();
     const request = http.getRequest<Request>();
     const problem = toProblem(exception, request.originalUrl);
+    if (!(exception instanceof HttpException)) {
+      // The client only sees a generic 500: the cause goes to the logs.
+      const error = exception instanceof Error ? exception : new Error(String(exception));
+      this.logger.error(error.message, error.stack);
+    }
     http
       .getResponse<Response>()
       .status(problem.status)

@@ -37,14 +37,25 @@ function setup() {
           (!where.name ||
             r.name.toLowerCase().includes(where.name.value.replace(/%/g, '').toLowerCase())),
       ),
-    findOneBy: async (where: { id: number; householdId: number }) =>
-      rows.find((r) => r.id === where.id && r.householdId === where.householdId) ?? null,
+    // Like TypeORM: eager relations are loaded by a find, not by a save.
+    findOneBy: async (where: { id: number; householdId: number }) => {
+      const found = rows.find((r) => r.id === where.id && r.householdId === where.householdId);
+      return found
+        ? ({ ...found, lines: found.lines.map((l) => ({ ...l, ingredient: tomato })) } as Recipe)
+        : null;
+    },
     save: async (row: Recipe) => {
+      const stored = {
+        ...row,
+        lines: row.lines.map((l) => ({ ...l, ingredient: undefined })),
+      } as unknown as Recipe;
       if (!row.id) {
         row.id = nextId++;
-        rows.push(row);
+        stored.id = row.id;
+        rows.push(stored);
+      } else {
+        rows[rows.findIndex((r) => r.id === row.id)] = stored;
       }
-      row.lines.forEach((l) => (l.ingredient = tomato));
       return row;
     },
     remove: async (row: Recipe) => void rows.splice(rows.indexOf(row), 1),

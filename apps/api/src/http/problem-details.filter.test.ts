@@ -59,3 +59,38 @@ describe('ProblemDetailsFilter', () => {
     expect(res.send).toHaveBeenCalledWith(expect.objectContaining({ status: 404 }));
   });
 });
+
+function hostWith(res: object) {
+  return {
+    switchToHttp: () => ({
+      getResponse: () => res,
+      getRequest: () => ({ originalUrl: '/api/x' }),
+    }),
+  };
+}
+
+describe('ProblemDetailsFilter logging', () => {
+  const makeRes = () => ({
+    status: vi.fn().mockReturnThis(),
+    type: vi.fn().mockReturnThis(),
+    send: vi.fn(),
+  });
+
+  it('logs an unexpected error at error level with its message and stack, and hides it from the client', () => {
+    const logger = { error: vi.fn() };
+    const res = makeRes();
+    const failure = new Error('boom');
+    new ProblemDetailsFilter(logger as never).catch(failure, hostWith(res) as never);
+    expect(logger.error).toHaveBeenCalledWith('boom', failure.stack);
+    expect(JSON.stringify(res.send.mock.calls)).not.toContain('boom');
+  });
+
+  it('does not log an expected HTTP error', () => {
+    const logger = { error: vi.fn() };
+    new ProblemDetailsFilter(logger as never).catch(
+      new NotFoundException(),
+      hostWith(makeRes()) as never,
+    );
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+});
