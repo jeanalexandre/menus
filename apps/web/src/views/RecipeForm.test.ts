@@ -211,3 +211,15 @@ describe('RecipeForm', () => {
     );
   });
 });
+
+describe('RecipeForm unsaved input', () => {
+  it('flags typed input as unsaved so no automatic reload happens, and clears it on leaving', async () => {
+    const { unsavedInput } = await import('../router/reload');
+    unsavedInput.value = false;
+    const { wrapper } = await mountForm();
+    await wrapper.get('input').setValue('Gratin');
+    expect(unsavedInput.value).toBe(true);
+    wrapper.unmount();
+    expect(unsavedInput.value).toBe(false);
+  });
+});
