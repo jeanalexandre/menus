@@ -157,11 +157,8 @@ test.describe('on a wide screen', () => {
 
     await actions.getByRole('button', { name: /^Remplacer/ }).click();
     await expect(page.getByTestId('candidate')).toBeVisible();
+    // Escape closes ReplaceMeal: there is no close button left to click
     await page.keyboard.press('Escape');
-    await page
-      .getByRole('button', { name: /Fermer|Revenir/ })
-      .first()
-      .click();
     await expect(page.getByTestId('candidate')).toHaveCount(0);
 
     await actions.getByRole('button', { name: /^Vider/ }).click();
