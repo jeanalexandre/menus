@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import { ProblemDetailsFilter, toProblem } from './problem-details.filter.js';
 
@@ -21,6 +21,19 @@ describe('toProblem', () => {
     );
     expect(problem.status).toBe(400);
     expect(problem.detail).toBe('a must be set; b must be set');
+  });
+
+  it('carries the extensions of the response body: the existing resource and the field errors', () => {
+    const conflict = toProblem(
+      new ConflictException({ message: 'Exists', existing: { id: 3 } }),
+      '/api/x',
+    );
+    expect(conflict).toMatchObject({ status: 409, detail: 'Exists', existing: { id: 3 } });
+    const invalid = toProblem(
+      new BadRequestException({ message: 'Bad', errors: { name: 'Required' } }),
+      '/api/x',
+    );
+    expect(invalid).toMatchObject({ errors: { name: 'Required' } });
   });
 
   it('hides the cause of an unexpected error', () => {

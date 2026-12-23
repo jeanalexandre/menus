@@ -41,6 +41,8 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-}
       AUTH_USERNAME: ${AUTH_USERNAME:?Set AUTH_USERNAME in .env}
       AUTH_PASSWORD: ${AUTH_PASSWORD:?Set AUTH_PASSWORD in .env}
+    volumes:
+      - photos:/data/photos
     ports:
       - '${APP_PORT:-8080}:3000'
     depends_on:
@@ -60,3 +62,4 @@ services:
 
 volumes:
   db-data:
+  photos:

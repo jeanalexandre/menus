@@ -7,6 +7,9 @@ import { Household } from './auth/household.entity.js';
 import { User } from './auth/user.entity.js';
 import { Greeting } from './greetings/greeting.entity.js';
 import { GreetingsModule } from './greetings/greetings.module.js';
+import { Ingredient } from './recipes/ingredient.entity.js';
+import { Recipe, RecipeLine } from './recipes/recipe.entity.js';
+import { RecipesModule } from './recipes/recipes.module.js';
 import { HealthController } from './health/health.controller.js';
 
 @Module({
@@ -23,13 +26,14 @@ import { HealthController } from './health/health.controller.js';
       useFactory: () => ({
         type: 'postgres' as const,
         ...loadConfig().db,
-        entities: [Greeting, Household, User],
+        entities: [Greeting, Household, User, Ingredient, Recipe, RecipeLine],
         // The schema belongs to the Flyway migrations, never to the ORM.
         synchronize: false,
       }),
     }),
     AuthModule,
     GreetingsModule,
+    RecipesModule,
   ],
   controllers: [HealthController],
 })

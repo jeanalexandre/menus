@@ -17,7 +17,7 @@ docker compose up -d --build
 
 L'application s'ouvre sur `http://localhost:8080` (port réglé par `APP_PORT`). Connectez-vous avec le compte de `AUTH_USERNAME` / `AUTH_PASSWORD` : il est créé au premier démarrage, et un redémarrage ne change jamais son mot de passe. La page d'accueil affiche une valeur lue dans PostgreSQL par l'API.
 
-La pile locale comprend l'application (l'API sert le front construit), PostgreSQL 18 et Flyway, qui applique les migrations de `apps/api/migrations/` avant le démarrage de l'application.
+La pile locale comprend l'application (l'API sert le front construit), PostgreSQL 18 et Flyway, qui applique les migrations de `apps/api/migrations/` avant le démarrage de l'application. Les photos envoyées vivent dans le volume `photos` (`/data/photos`, réglable par `PHOTOS_DIR`).
 
 Pour développer le front avec rechargement à chaud : `npm run dev -w @menus/web` (le serveur de Vite relaie `/api` vers l'API).
 

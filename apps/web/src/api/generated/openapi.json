@@ -113,6 +113,396 @@
           "greetings"
         ]
       }
+    },
+    "/api/recipes": {
+      "get": {
+        "operationId": "RecipesController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the name.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "dish",
+                "pastry",
+                "appetizer",
+                "other"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecipeSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "recipes"
+        ]
+      },
+      "post": {
+        "operationId": "RecipesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/recipes/{id}": {
+      "get": {
+        "operationId": "RecipesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "recipes"
+        ]
+      },
+      "put": {
+        "operationId": "RecipesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "recipes"
+        ]
+      },
+      "delete": {
+        "operationId": "RecipesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/recipes/{id}/photo": {
+      "post": {
+        "operationId": "RecipesController_setPhoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "recipes"
+        ]
+      },
+      "get": {
+        "operationId": "RecipesController_photo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "thumb",
+              "type": "string",
+              "enum": [
+                "thumb",
+                "large"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WebP image."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/ingredients": {
+      "get": {
+        "operationId": "IngredientsController_search",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the name, any case or accents.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IngredientDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ingredients"
+        ]
+      },
+      "post": {
+        "operationId": "IngredientsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIngredientDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The name is taken; `existing` carries the ingredient."
+          }
+        },
+        "tags": [
+          "ingredients"
+        ]
+      }
+    },
+    "/api/ingredients/{id}/photo": {
+      "post": {
+        "operationId": "IngredientsController_setPhoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ingredients"
+        ]
+      },
+      "get": {
+        "operationId": "IngredientsController_photo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "thumb",
+              "type": "string",
+              "enum": [
+                "thumb",
+                "large"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WebP image."
+          }
+        },
+        "tags": [
+          "ingredients"
+        ]
+      }
     }
   },
   "info": {
@@ -176,6 +566,340 @@
         "required": [
           "id",
           "message"
+        ]
+      },
+      "RecipeSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "dish",
+              "pastry",
+              "appetizer",
+              "other"
+            ]
+          },
+          "quick": {
+            "type": "boolean"
+          },
+          "freezable": {
+            "type": "boolean"
+          },
+          "servings": {
+            "type": "number"
+          },
+          "hasPhoto": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "quick",
+          "freezable",
+          "servings",
+          "hasPhoto"
+        ]
+      },
+      "RecipeLineInputDto": {
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "type": "number"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "kg",
+              "ml",
+              "cl",
+              "l",
+              "piece",
+              "tablespoon",
+              "teaspoon",
+              "pinch",
+              "slice",
+              "can",
+              "sachet"
+            ]
+          }
+        },
+        "required": [
+          "ingredientId",
+          "quantity",
+          "unit"
+        ]
+      },
+      "RecipeInputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "dish",
+              "pastry",
+              "appetizer",
+              "other"
+            ]
+          },
+          "quick": {
+            "type": "boolean"
+          },
+          "freezable": {
+            "type": "boolean"
+          },
+          "servings": {
+            "type": "number",
+            "minimum": 1
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "protein": {
+            "type": "string",
+            "enum": [
+              "beef",
+              "pork",
+              "chicken",
+              "other-poultry",
+              "lamb",
+              "fish",
+              "seafood",
+              "eggs",
+              "vegetarian"
+            ],
+            "nullable": true,
+            "description": "Required for a dish."
+          },
+          "starch": {
+            "type": "string",
+            "enum": [
+              "rice",
+              "pasta",
+              "potatoes",
+              "semolina-wheat",
+              "legumes",
+              "bread-dough",
+              "none"
+            ],
+            "nullable": true,
+            "description": "Required for a dish."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeLineInputDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "quick",
+          "freezable",
+          "servings",
+          "instructions",
+          "lines"
+        ]
+      },
+      "IngredientDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "aisle": {
+            "type": "string",
+            "enum": [
+              "produce",
+              "butcher",
+              "fishmonger",
+              "dairy",
+              "grocery",
+              "bakery",
+              "frozen",
+              "drinks",
+              "other"
+            ]
+          },
+          "hasPhoto": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "aisle",
+          "hasPhoto"
+        ]
+      },
+      "RecipeLineDto": {
+        "type": "object",
+        "properties": {
+          "ingredient": {
+            "$ref": "#/components/schemas/IngredientDto"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "kg",
+              "ml",
+              "cl",
+              "l",
+              "piece",
+              "tablespoon",
+              "teaspoon",
+              "pinch",
+              "slice",
+              "can",
+              "sachet"
+            ]
+          }
+        },
+        "required": [
+          "ingredient",
+          "quantity",
+          "unit"
+        ]
+      },
+      "RecipeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "dish",
+              "pastry",
+              "appetizer",
+              "other"
+            ]
+          },
+          "quick": {
+            "type": "boolean"
+          },
+          "freezable": {
+            "type": "boolean"
+          },
+          "servings": {
+            "type": "number"
+          },
+          "hasPhoto": {
+            "type": "boolean"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "protein": {
+            "type": "string",
+            "enum": [
+              "beef",
+              "pork",
+              "chicken",
+              "other-poultry",
+              "lamb",
+              "fish",
+              "seafood",
+              "eggs",
+              "vegetarian"
+            ],
+            "nullable": true
+          },
+          "starch": {
+            "type": "string",
+            "enum": [
+              "rice",
+              "pasta",
+              "potatoes",
+              "semolina-wheat",
+              "legumes",
+              "bread-dough",
+              "none"
+            ],
+            "nullable": true
+          },
+          "visibility": {
+            "type": "string",
+            "example": "private"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeLineDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "quick",
+          "freezable",
+          "servings",
+          "hasPhoto",
+          "instructions",
+          "protein",
+          "starch",
+          "visibility",
+          "lines"
+        ]
+      },
+      "CreateIngredientDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "aisle": {
+            "type": "string",
+            "enum": [
+              "produce",
+              "butcher",
+              "fishmonger",
+              "dairy",
+              "grocery",
+              "bakery",
+              "frozen",
+              "drinks",
+              "other"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "aisle"
         ]
       }
     }
