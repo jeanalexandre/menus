@@ -24,7 +24,8 @@ async function submit() {
     });
     if (!error) {
       sessionState.authenticated = true;
-      await router.push('/menu');
+      // A failed navigation (screen file gone after an update) is handled by the router error hook.
+      await router.push('/menu').catch(() => {});
       return;
     }
     password.value = '';

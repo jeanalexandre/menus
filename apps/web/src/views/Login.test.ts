@@ -78,3 +78,23 @@ describe('Login', () => {
     expect(wrapper.get('button[type="submit"]').text()).toBe('Se connecter');
   });
 });
+
+describe('Login after an application update', () => {
+  it('never claims the server is silent once it accepted the login', async () => {
+    post.mockResolvedValue({ response: new Response(null, { status: 204 }) });
+    const missing = [
+      ...routes.filter((r) => r.name !== 'menu-week'),
+      {
+        path: '/menu',
+        name: 'menu-week',
+        component: () =>
+          Promise.reject(new TypeError('Failed to fetch dynamically imported module')),
+      },
+    ];
+    const router = createRouter({ history: createMemoryHistory(), routes: missing });
+    await router.push('/connexion');
+    const wrapper = mount(Login, { global: { plugins: [router] } });
+    await submit(wrapper, 'anna', 'secret');
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+  });
+});

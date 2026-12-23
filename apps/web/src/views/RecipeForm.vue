@@ -11,7 +11,8 @@ import {
   type Starch,
 } from '@menus/shared';
 import { Plus, Trash2 } from 'lucide-vue-next';
-import { onMounted, reactive, ref } from 'vue';
+import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { unsavedInput } from '../router/reload';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '../api/client';
 import type { components } from '../api/generated/schema';
@@ -47,6 +48,11 @@ const photo = ref<File | null>(null);
 const errors = ref<Record<string, string>>({});
 const pending = ref(false);
 const loadFailed = ref(false);
+
+// Any edit marks the form as holding unsaved input, so an update never reloads the page over it.
+onBeforeUnmount(() => {
+  unsavedInput.value = false;
+});
 
 onMounted(async () => {
   if (recipeId.value === null) return;
@@ -153,7 +159,14 @@ const label = 'flex flex-col gap-gap-s text-[11px] font-semibold uppercase text-
     <p v-if="loadFailed" role="alert" class="mt-gap text-danger">
       La recette n’a pas pu être chargée. Revenez au livre et réessayez.
     </p>
-    <form v-else class="mt-gap flex flex-col gap-pad" novalidate @submit.prevent="submit">
+    <form
+      v-else
+      class="mt-gap flex flex-col gap-pad"
+      novalidate
+      @input="unsavedInput = true"
+      @change="unsavedInput = true"
+      @submit.prevent="submit"
+    >
       <label :class="label">
         Nom
         <input v-model="form.name" name="name" type="text" :class="field" />
