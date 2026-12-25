@@ -47,4 +47,4 @@ Au démarrage, Flyway applique les migrations, puis seulement l'application dém
 
 ## Pour les développeurs et les agents
 
-Commandes de qualité et conventions : `CLAUDE.md`. Structure et décisions : `docs/architecture.md`.
+Commandes de qualité et conventions : `CLAUDE.md`. Structure et décisions : `docs/architecture.md`. Choix techniques : `docs/stack.md`.
