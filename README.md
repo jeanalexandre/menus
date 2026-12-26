@@ -23,6 +23,8 @@ La pile locale comprend l'application (l'API sert le front construit), PostgreSQ
 
 Pour arrêter la pile : `docker compose down`. Cette commande garde les volumes (base `db-data` et photos `photos`), donc vos données restent.
 
+Pour suivre les journaux des services : `docker compose logs -f`. On quitte cette commande par Ctrl-C, sans arrêter les services.
+
 Pour développer le front avec rechargement à chaud : `npm run dev -w @menus/web` (le serveur de Vite relaie `/api` vers l'API).
 
 ## Vérifier la production en local
