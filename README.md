@@ -7,6 +7,8 @@ Livre de recettes, menu de la semaine proposé par règles, liste de courses hor
 - Node.js 26 et npm
 - Docker avec le plugin Compose
 
+Flyway n'est pas à installer : il tourne dans la pile Docker Compose.
+
 ## Installer et lancer en local
 
 ```sh
