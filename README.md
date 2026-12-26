@@ -21,6 +21,8 @@ L'application s'ouvre sur `http://localhost:8080` (port réglé par `APP_PORT`).
 
 La pile locale comprend l'application (l'API sert le front construit), PostgreSQL 18 et Flyway, qui applique les migrations de `apps/api/migrations/` avant le démarrage de l'application. Les photos envoyées vivent dans le volume `photos` (`/data/photos`, réglable par `PHOTOS_DIR`).
 
+Pour arrêter la pile : `docker compose down`. Cette commande garde les volumes (base `db-data` et photos `photos`), donc vos données restent.
+
 Pour développer le front avec rechargement à chaud : `npm run dev -w @menus/web` (le serveur de Vite relaie `/api` vers l'API).
 
 ## Vérifier la production en local
