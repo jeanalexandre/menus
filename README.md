@@ -25,6 +25,8 @@ Pour arrêter la pile : `docker compose down`. Cette commande garde les volumes 
 
 Pour suivre les journaux des services : `docker compose logs -f`. On quitte cette commande par Ctrl-C, sans arrêter les services.
 
+Pour relancer un seul service, par exemple après un changement de configuration : `docker compose restart <service>`. Cette commande ne touche ni aux autres services ni aux volumes.
+
 Pour développer le front avec rechargement à chaud : `npm run dev -w @menus/web` (le serveur de Vite relaie `/api` vers l'API).
 
 ## Vérifier la production en local
