@@ -23,6 +23,8 @@ Pour développer le front avec rechargement à chaud : `npm run dev -w @menus/we
 
 ## Vérifier la production en local
 
+Docker doit être démarré avant de lancer `npm run smoke:prod`.
+
 ```sh
 npm run smoke:prod
 ```
