@@ -23,8 +23,12 @@ test.describe('on a phone', () => {
     for (const path of sections) {
       await page.goto(path);
       await expect(footer(page)).toHaveText(credit);
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await expect(footer(page)).toBeInViewport();
+      // The screen loads its content after the shell renders the footer: scroll again until the
+      // page has stopped growing, or the scroll lands above content that arrives later.
+      await expect(async () => {
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await expect(footer(page)).toBeInViewport({ timeout: 500 });
+      }).toPass();
       const credits = await footer(page).boundingBox();
       const nav = await page.getByRole('navigation', { name: 'Sections' }).boundingBox();
       expect(credits!.y + credits!.height, path).toBeLessThanOrEqual(nav!.y);
