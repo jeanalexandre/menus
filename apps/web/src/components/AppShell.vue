@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { signOut } from '../auth/session';
+import AppFooter from './AppFooter.vue';
 import {
   BookOpen,
   CalendarDays,
@@ -26,9 +27,12 @@ async function logout() {
 
 <template>
   <div class="flex min-h-screen flex-col md:flex-row-reverse">
-    <main class="mx-auto w-full max-w-3xl flex-1 pb-20 md:pb-0">
-      <slot />
-    </main>
+    <div class="mx-auto flex w-full max-w-3xl flex-1 flex-col pb-20 md:pb-0">
+      <main class="flex-1">
+        <slot />
+      </main>
+      <AppFooter />
+    </div>
     <nav
       aria-label="Sections"
       class="fixed inset-x-0 bottom-0 flex border-t border-border bg-surface-raised md:static md:w-40 md:flex-col md:gap-gap-s md:border-t-0 md:border-r md:p-pad"
