@@ -1,0 +1,17 @@
+# Written by jaja-factory, which takes each pull request of Dependabot as an issue.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - "/"
+    schedule:
+      interval: weekly
+    # A version is proposed once it has been public for a week: a hijacked package is
+    # usually found before. Security updates do not wait.
+    cooldown:
+      default-days: 7
+    # Minor and patch versions together; each major version on its own.
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
