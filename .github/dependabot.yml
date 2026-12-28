@@ -3,7 +3,7 @@ version: 2
 updates:
   - package-ecosystem: npm
     directories:
-      - "/"
+      - '/'
     schedule:
       interval: weekly
     # A version is proposed once it has been public for a week: a hijacked package is
@@ -13,5 +13,5 @@ updates:
     # Minor and patch versions together; each major version on its own.
     groups:
       minor-and-patch:
-        patterns: ["*"]
+        patterns: ['*']
         update-types: [minor, patch]
